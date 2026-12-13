@@ -14,19 +14,6 @@ export async function findUserByEmail(email: string) {
   return data as User | null;
 }
 
-export async function findUserByResetToken(token: string) {
-  const supabase = getServiceClient();
-  const now = new Date().toISOString();
-  const { data, error } = await supabase
-    .from('users')
-    .select('*')
-    .eq('reset_token', token)
-    .gt('reset_token_expiry', now)
-    .single();
-  if (error && error.code !== 'PGRST116') throw error;
-  return data as User | null;
-}
-
 export async function findUserByStripeCustomerId(customerId: string) {
   const supabase = getServiceClient();
   const { data, error } = await supabase

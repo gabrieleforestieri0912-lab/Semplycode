@@ -115,7 +115,8 @@ Semplycode è una webapp per l'analisi e la comprensione del codice tramite AI: 
 
 ## Database Supabase
 
-Esegui `supabase/supabase-schema.sql` nel SQL Editor di Supabase (una sola volta). Lo script include:
+Esegui `supabase/supabase-schema.sql` nel SQL Editor di Supabase. È idempotente, quindi puoi rieseguirlo. Lo script include:
+0. **Tabelle base**: `users`, `chat_history`, `shared_links`, con RLS attiva (accesso solo dal server con la service role).
 1. **Sistema token**: `ALTER TABLE users` → `tokens_used_month`, `tokens_period_start`.
 2. **Tabelle note**: `notes`, `categories`, `note_categories`, `learning_paths`, `learning_path_notes`.
 3. **RLS** su tutte le tabelle (pattern `auth.jwt() ->> 'email' = user_id`).

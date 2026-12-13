@@ -1,8 +1,100 @@
 -- ═══════════════════════════════════════════════════════════════
 -- SemplyCode — SCHEMA COMPLETO SUPABASE
--- Esegui questo script nel SQL Editor di Supabase UNA sola volta.
--- Contiene: sistema token (chat AI) + Cassetto delle Note + RLS.
+-- Esegui questo script nel SQL Editor di Supabase. È idempotente
+-- (IF NOT EXISTS / DROP POLICY IF EXISTS): rieseguirlo non perde dati.
+-- Contiene: tabelle base + sistema token (chat AI) + Cassetto delle
+-- Note + RLS su tutte le tabelle.
+--
+-- Accesso: le API usano la service role key (lib/supabase/service.ts),
+-- che ignora l'RLS. L'RLS serve a bloccare chi usa la anon key, che è
+-- pubblica: senza, chiunque potrebbe leggere utenti, chat e link.
 -- ═══════════════════════════════════════════════════════════════
+
+-- ─────────────────────────────────────────────────────────────
+-- 0) TABELLE BASE
+-- Struttura allineata al database in produzione (dicembre 2026).
+-- ─────────────────────────────────────────────────────────────
+
+-- ── UTENTI ────────────────────────────────────────────────────
+-- Profilo applicativo. L'identità (password, OAuth, OTP) è in
+-- Supabase Auth (auth.users); qui si collega per email.
+create table if not exists public.users (
+  id                        uuid primary key default gen_random_uuid(),
+  email                     text not null unique,
+  first_name                text default '',
+  last_name                 text default '',
+  password                  text,            -- legacy: il login usa Supabase Auth
+  google_id                 text unique,
+  github_id                 text unique,
+  image                     text,
+  created_at                timestamptz default now(),
+  stripe_customer_id        text,
+  subscription_id           text,
+  subscription_status       text default 'inactive',
+  plan                      text default 'free',  -- free | starter | pro | enterprise
+  subscription_end_date     timestamptz,
+  daily_analyses_count      integer default 0,     -- legacy
+  daily_analyses_last_reset timestamptz default now(), -- legacy
+  reset_token               text,            -- legacy: il reset usa Supabase Auth
+  reset_token_expiry        timestamptz,     -- legacy
+  login_code                text,            -- legacy: l'OTP è di Supabase Auth
+  login_code_expiry         timestamptz,     -- legacy
+  tokens_used_month         bigint not null default 0,
+  tokens_period_start       timestamptz
+);
+
+create index if not exists users_stripe_customer_idx on public.users (stripe_customer_id);
+
+-- ── CRONOLOGIA CHAT ───────────────────────────────────────────
+create table if not exists public.chat_history (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    text not null,                  -- email utente
+  title      text default '',
+  messages   jsonb,                          -- [{ role, content, timestamp }]
+  language   text default 'javascript',
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create index if not exists chat_history_user_idx on public.chat_history (user_id, updated_at desc);
+
+-- ── LINK DI CONDIVISIONE ──────────────────────────────────────
+-- Scadono dopo 7 giorni: /api/share/[token] ignora quelli scaduti.
+create table if not exists public.shared_links (
+  id         uuid primary key default gen_random_uuid(),
+  token      text not null unique,
+  user_id    text,                           -- email del creatore, null per ospiti
+  payload    jsonb not null,                 -- { title?, language?, analysis }
+  created_at timestamptz default now(),
+  expires_at timestamptz not null
+);
+
+create index if not exists shared_links_expires_idx on public.shared_links (expires_at);
+
+-- RLS tabelle base.
+-- users e shared_links: nessuna policy = nessun accesso con la anon key;
+-- li legge e scrive solo il server.
+alter table public.users        enable row level security;
+alter table public.shared_links enable row level security;
+alter table public.chat_history enable row level security;
+
+drop policy if exists chat_history_select on public.chat_history;
+drop policy if exists chat_history_insert on public.chat_history;
+drop policy if exists chat_history_update on public.chat_history;
+drop policy if exists chat_history_delete on public.chat_history;
+
+create policy chat_history_select on public.chat_history for select
+  using ((auth.jwt() ->> 'email') = user_id);
+create policy chat_history_insert on public.chat_history for insert
+  with check ((auth.jwt() ->> 'email') = user_id);
+create policy chat_history_update on public.chat_history for update
+  using ((auth.jwt() ->> 'email') = user_id);
+create policy chat_history_delete on public.chat_history for delete
+  using ((auth.jwt() ->> 'email') = user_id);
+
+-- Pulizia periodica dei link scaduti (facoltativa, richiede pg_cron):
+--   select cron.schedule('shared-links-cleanup', '0 3 * * *',
+--     $$delete from public.shared_links where expires_at < now()$$);
 
 -- ─────────────────────────────────────────────────────────────
 -- 1) SISTEMA A TOKEN PER LA CHAT AI
@@ -11,9 +103,11 @@
 -- gestito lato server via Redis (nessuna colonna necessaria).
 -- ─────────────────────────────────────────────────────────────
 
+-- Per database creati prima che le colonne fossero nella tabella base.
 ALTER TABLE public.users
   ADD COLUMN IF NOT EXISTS tokens_used_month BIGINT NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS tokens_period_start TIMESTAMPTZ;
+  ADD COLUMN IF NOT EXISTS tokens_period_start TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS subscription_end_date TIMESTAMPTZ;
 
 -- ─────────────────────────────────────────────────────────────
 -- 2) CASSETTO DELLE NOTE

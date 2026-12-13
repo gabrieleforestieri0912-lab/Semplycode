@@ -1,18 +1,18 @@
 'use client';
 
-import React, { useState, useEffect, Suspense, ChangeEvent, FormEvent } from 'react';
+import React, { useState, Suspense, ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Lock, ArrowRight, Loader2, AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 
 function ResetPasswordForm() {
   const { language } = useLanguage();
   const t = {
     it: {
-      missingToken: 'Token mancante. Verifica il link ricevuto.',
-      invalidToken: 'Token non valido',
+      newLink: 'Richiedi un nuovo link',
+      done: 'Password aggiornata. Ti porto all’accesso…',
       mismatch: 'Le password non corrispondono',
       resetError: 'Errore durante il reset',
       title: 'Reimposta Password',
@@ -26,8 +26,8 @@ function ResetPasswordForm() {
       login: 'Accedi',
     },
     en: {
-      missingToken: 'Missing token. Check the link you received.',
-      invalidToken: 'Invalid token',
+      newLink: 'Request a new link',
+      done: 'Password updated. Taking you to sign in…',
       mismatch: 'Passwords do not match',
       resetError: 'Error during reset',
       title: 'Reset Password',
@@ -42,26 +42,16 @@ function ResetPasswordForm() {
     },
   }[language];
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [token, setToken] = useState('');
+  const [linkExpired, setLinkExpired] = useState(false);
   const [formData, setFormData] = useState({
     password: '',
     confirmPassword: '',
   });
-
-  useEffect(() => {
-    const tokenParam = searchParams.get('token');
-    if (!tokenParam) {
-      setError(t.missingToken);
-    } else {
-      setToken(tokenParam);
-    }
-  }, [searchParams, t.missingToken]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -69,11 +59,6 @@ function ResetPasswordForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-
-    if (!token) {
-      setError(t.invalidToken);
-      return;
-    }
 
     if (formData.password !== formData.confirmPassword) {
       setError(t.mismatch);
@@ -89,7 +74,6 @@ function ResetPasswordForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          token,
           password: formData.password,
           confirmPassword: formData.confirmPassword,
         }),
@@ -98,10 +82,11 @@ function ResetPasswordForm() {
       const data = await response.json();
 
       if (!response.ok) {
+        if (data.code === 'LINK_EXPIRED') setLinkExpired(true);
         throw new Error(data.error || t.resetError);
       }
 
-      setSuccess(data.message);
+      setSuccess(t.done);
       setFormData({ password: '', confirmPassword: '' });
 
       setTimeout(() => {
@@ -130,7 +115,15 @@ function ResetPasswordForm() {
         {error && (
           <div className="bg-red-50 border border-red-100 rounded-2xl p-4 flex gap-3 items-center text-red-700 text-sm text-left">
             <AlertCircle className="w-5 h-5 shrink-0" />
-            {error}
+            <span>
+              {error}
+              {linkExpired && (
+                <>
+                  {' '}
+                  <Link href="/forgot-password" className="font-medium underline">{t.newLink}</Link>
+                </>
+              )}
+            </span>
           </div>
         )}
 
@@ -198,7 +191,7 @@ function ResetPasswordForm() {
 
           <button
             type="submit"
-            disabled={isLoading || !token}
+            disabled={isLoading}
             className="group relative w-full flex items-center justify-center py-4 px-4 border border-transparent text-base font-bold rounded-2xl text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (

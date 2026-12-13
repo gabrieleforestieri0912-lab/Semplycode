@@ -4,6 +4,23 @@ Tutte le modifiche rilevanti di Semplycode. Il formato segue [Keep a Changelog](
 
 Le versioni fino alla 0.9.0 sono state ricostruite a posteriori dalla cronologia git, raggruppando i commit per data e tema. La stessa cronologia, in italiano e inglese, è visibile su [/changelog](https://semplycode.vercel.app/changelog); la fonte è `src/lib/docs/changelog.ts`.
 
+## [0.10.2] - 2026-12-13
+
+Reset password funzionante
+
+### Modificato
+
+- Lo schema del database include tutte le tabelle, con le regole di accesso
+
+### Corretto
+
+- Il reset password ora cambia davvero la password usata per accedere
+- Il link di reset che non è più valido porta a richiederne uno nuovo
+
+### Sicurezza
+
+- Le richieste di reset password hanno un limite per email e per indirizzo IP, e il link non finisce più nei log del server
+
 ## [0.10.1] - 2026-12-13
 
 Link di condivisione, codici email e ZIP più sicuri

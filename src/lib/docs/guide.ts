@@ -55,7 +55,7 @@ const it: DocsCopy = {
   intro:
     'Semplycode legge il tuo codice, trova gli errori e te li spiega in italiano, citando la riga. Questa guida copre la chat, il caricamento dei file, il report, il cassetto delle note, l’estensione Chrome e i piani.',
   tocLabel: 'In questa pagina',
-  updated: 'Aggiornata alla versione 0.10.1',
+  updated: 'Aggiornata alla versione 0.10.2',
   changelogLink: 'Cosa è cambiato',
   feedbackLead: 'Manca qualcosa o una risposta non torna?',
   feedbackLink: 'Scrivici dal Feedback',
@@ -405,7 +405,7 @@ const en: DocsCopy = {
   intro:
     'Semplycode reads your code, finds the errors and explains them in plain language, citing the line. This guide covers the chat, uploading files, the report, the notes drawer, the Chrome extension and the plans.',
   tocLabel: 'On this page',
-  updated: 'Up to date with version 0.10.1',
+  updated: 'Up to date with version 0.10.2',
   changelogLink: 'What changed',
   feedbackLead: 'Something missing, or an answer that doesn’t add up?',
   feedbackLink: 'Tell us via Feedback',

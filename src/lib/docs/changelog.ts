@@ -32,6 +32,35 @@ export const CHANGE_KIND_LABEL: Record<ChangeKind, Localized> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '0.10.2',
+    date: '2026-12-13',
+    title: { it: 'Reset password funzionante', en: 'Working password reset' },
+    changes: {
+      fixed: [
+        {
+          it: 'Il reset password ora cambia davvero la password usata per accedere',
+          en: 'Password reset now actually changes the password used to sign in',
+        },
+        {
+          it: 'Il link di reset che non è più valido porta a richiederne uno nuovo',
+          en: 'An expired reset link points you to request a new one',
+        },
+      ],
+      changed: [
+        {
+          it: 'Lo schema del database include tutte le tabelle, con le regole di accesso',
+          en: 'The database schema includes every table, with its access rules',
+        },
+      ],
+      security: [
+        {
+          it: 'Le richieste di reset password hanno un limite per email e per indirizzo IP, e il link non finisce più nei log del server',
+          en: 'Password reset requests are limited per email and per IP address, and the link no longer ends up in server logs',
+        },
+      ],
+    },
+  },
+  {
     version: '0.10.1',
     date: '2026-12-13',
     title: { it: 'Link di condivisione, codici email e ZIP più sicuri', en: 'Safer share links, email codes and ZIP files' },

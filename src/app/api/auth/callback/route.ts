@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { RESET_PENDING_COOKIE } from '@/lib/authCookies';
 import { createClient } from '@/lib/supabase/server';
 import {
   findUserByEmail,
@@ -59,7 +60,9 @@ export async function GET(req: NextRequest) {
   const forwardedHost = req.headers.get('x-forwarded-host');
   const forwardedProto = req.headers.get('x-forwarded-proto') || 'https';
   const host = req.headers.get('host');
-  const nextPath = next.startsWith('/') ? next : `/${next}`;
+  // Dopo un link di recupero password si va alla pagina per sceglierne una nuova.
+  const resetPending = Boolean(code) && req.cookies.get(RESET_PENDING_COOKIE)?.value === '1';
+  const nextPath = resetPending ? '/reset-password' : next.startsWith('/') ? next : `/${next}`;
 
   // Costruisci l'origin canonico: in produzione mai localhost
   const getCanonicalOrigin = () => {
@@ -78,5 +81,7 @@ export async function GET(req: NextRequest) {
     return origin;
   };
 
-  return NextResponse.redirect(`${getCanonicalOrigin()}${nextPath}`);
+  const res = NextResponse.redirect(`${getCanonicalOrigin()}${nextPath}`);
+  if (resetPending) res.cookies.delete(RESET_PENDING_COOKIE);
+  return res;
 }

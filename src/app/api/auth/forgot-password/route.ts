@@ -1,68 +1,71 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
-import { findUserByEmail, updateUser } from '@/lib/supabase/db';
-import nodemailer from 'nodemailer';
+import { createClient } from '@/lib/supabase/server';
+import { once as rateOnce } from '@/lib/rateLimiter';
+import { clientIp } from '@/lib/clientIp';
+import { RESET_PENDING_COOKIE } from '@/lib/authCookies';
 
+const HOUR_MS = 60 * 60 * 1000;
+const PER_EMAIL_HOUR = 3;
+const PER_IP_HOUR = 10;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Stessa risposta sia che l'email esista sia che no, per non rivelare chi è registrato.
+const GENERIC_MESSAGE = 'Se l\'email esiste, riceverai le istruzioni per il reset.';
+
+function siteUrlFrom(req: NextRequest): string {
+  const forwardedHost = req.headers.get('x-forwarded-host');
+  const forwardedProto = req.headers.get('x-forwarded-proto') || 'https';
+  if (forwardedHost) return `${forwardedProto}://${forwardedHost}`;
+  const host = req.headers.get('host');
+  if (host && (host.startsWith('localhost') || host.startsWith('127.0.0.1'))) return `http://${host}`;
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (envUrl && !envUrl.includes('localhost')) return envUrl.replace(/\/$/, '');
+  return 'https://semplycode.vercel.app';
+}
+
+/**
+ * Avvia il reset con Supabase Auth: Supabase manda l'email di recupero; il
+ * link passa da /api/auth/callback (lo stesso indirizzo dell'OAuth, già tra
+ * i Redirect URL ammessi), che apre una sessione e, trovando il cookie
+ * RESET_PENDING_COOKIE, porta a /reset-password. Lì la nuova password viene
+ * salvata su Supabase Auth, la stessa che usa il login.
+ */
 export async function POST(req: NextRequest) {
   try {
-    const { email } = await req.json();
-
-    if (!email) {
+    const { email } = await req.json().catch(() => ({ email: undefined }));
+    if (typeof email !== 'string' || !email.trim()) {
       return NextResponse.json({ error: 'Email obbligatoria' }, { status: 400 });
     }
-
-    const normalizedEmail = email.toLowerCase().trim();
-    const user = await findUserByEmail(normalizedEmail);
-
-    if (!user) {
-      return NextResponse.json({ message: 'Se l\'email esiste, riceverai le istruzioni per il reset.' });
+    const normalized = email.toLowerCase().trim();
+    if (normalized.length > 254 || !EMAIL_RE.test(normalized)) {
+      return NextResponse.json({ error: 'Email non valida' }, { status: 400 });
     }
 
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    const resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-
-    await updateUser(normalizedEmail, { reset_token: resetToken, reset_token_expiry: resetTokenExpiry });
-
-    const forwardedHost = req.headers.get('x-forwarded-host');
-    const forwardedProto = req.headers.get('x-forwarded-proto') || 'https';
-    const siteUrl = forwardedHost
-      ? `${forwardedProto}://${forwardedHost}`
-      : (process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes('localhost')
-          ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-          : 'https://semplycode.vercel.app');
-    const resetUrl = `${siteUrl}/reset-password?token=${resetToken}`;
-
-    const smtpHost = process.env.SMTP_HOST;
-    const smtpPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : undefined;
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASS;
-    const smtpFrom = process.env.SMTP_FROM || `no-reply@${siteUrl.replace(/^https?:\/\//, '') || 'semplycode.vercel.app'}`;
-
-    if (smtpHost && smtpPort && smtpUser && smtpPass) {
-      try {
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465,
-          auth: { user: smtpUser, pass: smtpPass },
-        });
-
-        await transporter.sendMail({
-          from: smtpFrom,
-          to: user.email,
-          subject: 'Reset password - Semplycode',
-          text: `Hai richiesto il reset della password. Usa questo link: ${resetUrl}`,
-          html: `<p>Hai richiesto il reset della password. Clicca sul link qui sotto:</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
-        });
-      } catch (mailError) {
-        console.error('Error sending reset email:', mailError);
-        console.log(`\n=== PASSWORD RESET LINK ===\nEmail: ${user.email}\nLink: ${resetUrl}\n===========================\n`);
-      }
-    } else {
-      console.log(`\n=== PASSWORD RESET LINK ===\nEmail: ${user.email}\nLink: ${resetUrl}\n===========================\n`);
+    const byIp = await rateOnce(`reset:ip:${clientIp(req)}`, HOUR_MS, PER_IP_HOUR);
+    const byEmail = byIp.allowed ? await rateOnce(`reset:${normalized}`, HOUR_MS, PER_EMAIL_HOUR) : byIp;
+    if (!byIp.allowed || !byEmail.allowed) {
+      return NextResponse.json({ error: 'Troppe richieste, riprova più tardi.' }, { status: 429 });
     }
 
-    return NextResponse.json({ message: 'Se l\'email esiste, riceverai le istruzioni per il reset.' });
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(normalized, {
+      redirectTo: `${siteUrlFrom(req)}/api/auth/callback`,
+    });
+    if (error) {
+      // Non lo mostriamo al client: risponderebbe in modo diverso per email
+      // esistenti e non, oppure esporrebbe dettagli del provider.
+      console.error('resetPasswordForEmail error:', error.message);
+    }
+
+    const res = NextResponse.json({ message: GENERIC_MESSAGE });
+    res.cookies.set(RESET_PENDING_COOKIE, '1', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 60 * 60, // il link di Supabase scade in un'ora
+    });
+    return res;
   } catch (error) {
     console.error('Forgot password error:', error);
     return NextResponse.json({ error: 'Errore del server' }, { status: 500 });
