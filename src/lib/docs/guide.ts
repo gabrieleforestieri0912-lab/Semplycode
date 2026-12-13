@@ -354,6 +354,25 @@ const it: DocsCopy = {
       ],
     },
     {
+      id: 'supporto',
+      title: 'Supporto',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Per un problema o una domanda apri **Impostazioni → Contatta il supporto**, oppure vai su `/feedback?topic=support`. Se hai fatto l’accesso, la richiesta porta con sé l’email del tuo account e il tuo piano.',
+        },
+        {
+          type: 'table',
+          head: ['Piano', 'Supporto'],
+          rows: [
+            ['Ospite e Free', 'Modulo di contatto: rispondiamo appena possibile'],
+            ['Starter', 'Via email: rispondiamo all’indirizzo del tuo account'],
+            ['Pro', 'Prioritario: le richieste arrivano marcate come prioritarie e si leggono per prime'],
+          ],
+        },
+      ],
+    },
+    {
       id: 'problemi',
       title: 'Problemi comuni',
       blocks: [
@@ -699,6 +718,25 @@ const en: DocsCopy = {
             '**Dashboard**: active plan, credits used this month and recent activity.',
             '**Language**: Italian or English. On your first visit it follows the browser.',
             '**Theme**: light or dark for the site; the chat always uses the dark theme.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'supporto',
+      title: 'Support',
+      blocks: [
+        {
+          type: 'p',
+          text: 'For a problem or a question open **Settings → Contact support**, or go to `/feedback?topic=support`. If you are signed in, the request carries your account email and your plan.',
+        },
+        {
+          type: 'table',
+          head: ['Plan', 'Support'],
+          rows: [
+            ['Guest and Free', 'Contact form: we reply as soon as we can'],
+            ['Starter', 'By email: we reply to your account address'],
+            ['Pro', 'Priority: requests arrive marked as priority and are read first'],
           ],
         },
       ],

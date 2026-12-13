@@ -50,7 +50,21 @@ export const RELEASES: Release[] = [
           en: 'The account menu no longer shows a Pro badge to people without the Pro plan',
         },
       ],
+      added: [
+        {
+          it: 'Supporto per piano: le richieste da Starter arrivano con l’email dell’account per la risposta, quelle da Pro marcate come prioritarie',
+          en: 'Support by plan: Starter requests come with the account email for replies, Pro requests arrive marked as priority',
+        },
+        {
+          it: 'Link “Contatta il supporto” nelle Impostazioni e sezione Supporto nella guida',
+          en: '“Contact support” link in Settings and a Support section in the guide',
+        },
+      ],
       changed: [
+        {
+          it: 'Privacy policy riscritta: cosa salviamo e per quanto, quali fornitori trattano i dati, e l’impegno a non vendere il codice né usarlo per addestrare modelli',
+          en: 'Privacy policy rewritten: what we store and for how long, which providers process data, and the commitment not to sell your code or use it to train models',
+        },
         {
           it: 'Barra di navigazione fissa in alto, senza animazioni',
           en: 'Navigation bar fixed at the top, without animations',

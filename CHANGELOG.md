@@ -8,8 +8,14 @@ Le versioni fino alla 0.9.0 sono state ricostruite a posteriori dalla cronologia
 
 Home rinnovata, tema chiaro di default
 
+### Aggiunto
+
+- Supporto per piano: le richieste da Starter arrivano con l’email dell’account per la risposta, quelle da Pro marcate come prioritarie
+- Link “Contatta il supporto” nelle Impostazioni e sezione Supporto nella guida
+
 ### Modificato
 
+- Privacy policy riscritta: cosa salviamo e per quanto, quali fornitori trattano i dati, e l’impegno a non vendere il codice né usarlo per addestrare modelli
 - Barra di navigazione fissa in alto, senza animazioni
 - Sezioni della home riscritte: testi concreti, niente sfumature, bagliori o etichette in maiuscolo, contrasto leggibile sia in chiaro sia in scuro
 - Lo sfondo della hero mostra file di codice completi in otto linguaggi, ai lati del titolo, invece di frammenti fluttuanti

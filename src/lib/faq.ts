@@ -23,7 +23,7 @@ export const faqsIt: FAQItem[] = [
   {
     question: "Come vengono trattati i miei dati?",
     answer:
-      "Il codice viene inviato al motore AI solo per l'analisi. Se hai un account, le chat vengono salvate nel tuo profilo e puoi cancellarle quando vuoi. Non vendiamo il tuo codice. I dettagli sono nella privacy policy.",
+      "Il codice viene inviato al motore AI solo per generare l'analisi. Da ospite non lo salviamo; con un account le chat restano nella tua cronologia e puoi cancellarle quando vuoi. Non vendiamo il tuo codice e non lo usiamo per addestrare modelli: è scritto nella privacy policy, con l'elenco dei fornitori che lo trattano.",
   },
   {
     question: "Posso caricare più file o uno ZIP?",
@@ -66,7 +66,7 @@ export const faqsEn: FAQItem[] = [
   {
     question: "How is my data handled?",
     answer:
-      "Your code is sent to the AI engine only for the analysis. With an account, chats are saved to your profile and you can delete them any time. We don't sell your code. Details are in the privacy policy.",
+      "Your code is sent to the AI engine only to generate the analysis. As a guest we don't store it; with an account your chats stay in your history and you can delete them any time. We don't sell your code and don't use it to train models: it's written in the privacy policy, along with the list of providers that process it.",
   },
   {
     question: "Can I upload multiple files or a ZIP?",

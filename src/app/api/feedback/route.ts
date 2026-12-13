@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { once as rateOnce } from '@/lib/rateLimiter';
+import { getAuthUser } from '@/lib/api-auth';
+import { findUserByEmail } from '@/lib/supabase/db';
+import { clientIp } from '@/lib/clientIp';
+import { supportTier, type SupportTier } from '@/lib/support';
 
 let resend: Resend | undefined;
 if (process.env.RESEND_API_KEY) {
@@ -15,6 +19,12 @@ const RATE_LIMIT_MAX = 5;
 
 const CATEGORIES = new Set(['general', 'bug', 'feature', 'support', 'other']);
 
+const TIER_PREFIX: Record<SupportTier, string> = {
+  priority: '[PRIORITÀ · Pro] ',
+  email: '[Starter] ',
+  standard: '',
+};
+
 const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -27,8 +37,15 @@ export async function POST(req: NextRequest) {
       message?: string;
     };
 
+    // Utente loggato: la risposta va all'email verificata dell'account e la
+    // richiesta porta il livello di supporto del suo piano (vedi lib/support.ts).
+    const authUser = await getAuthUser(req);
+    const account = authUser ? await findUserByEmail(authUser.email).catch(() => null) : null;
+    const plan = authUser ? account?.plan || 'free' : 'guest';
+    const tier: SupportTier = authUser ? supportTier(plan) : 'standard';
+
     const cleanName = (name || '').trim().slice(0, 100);
-    const cleanEmail = (email || '').trim().slice(0, 200);
+    const cleanEmail = (authUser?.email || email || '').trim().slice(0, 200);
     const cleanCategory = (category || 'general').trim();
     const cleanMessage = (message || '').trim().slice(0, 5000);
 
@@ -42,10 +59,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Categoria non valida.' }, { status: 400 });
     }
 
-    const ip =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'unknown';
-    const rl = await rateOnce(`feedback:${ip}`, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX);
+    const rlKey = authUser ? `feedback:user:${authUser.email}` : `feedback:${clientIp(req)}`;
+    const rl = await rateOnce(rlKey, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX);
     if (!rl.allowed) {
       return NextResponse.json(
         { error: 'Troppi feedback inviati. Riprova più tardi.', remaining: rl.remaining, reset: rl.reset },
@@ -62,15 +77,19 @@ export async function POST(req: NextRequest) {
       from: FEEDBACK_FROM,
       to: [FEEDBACK_TO],
       replyTo: cleanEmail,
-      subject: `[Semplycode] Feedback (${cleanCategory}) — ${cleanName}`,
+      subject: `${TIER_PREFIX[tier]}[Semplycode] ${cleanCategory === 'support' ? 'Supporto' : 'Feedback'} (${cleanCategory}) — ${cleanName}`,
+      // I client di posta mostrano le richieste Pro come ad alta priorità.
+      headers: tier === 'priority' ? { 'X-Priority': '1 (Highest)', Importance: 'high' } : undefined,
       text:
         `Nome: ${cleanName}\n` +
-        `Email: ${cleanEmail}\n` +
+        `Email: ${cleanEmail}${authUser ? ' (account verificato)' : ''}\n` +
+        `Piano: ${plan}\n` +
         `Categoria: ${cleanCategory}\n\n` +
         `Messaggio:\n${cleanMessage}`,
       html:
         `<p><strong>Nome:</strong> ${esc(cleanName)}<br/>` +
-        `<strong>Email:</strong> ${esc(cleanEmail)}<br/>` +
+        `<strong>Email:</strong> ${esc(cleanEmail)}${authUser ? ' (account verificato)' : ''}<br/>` +
+        `<strong>Piano:</strong> ${esc(plan)}<br/>` +
         `<strong>Categoria:</strong> ${esc(cleanCategory)}</p>` +
         `<p><strong>Messaggio:</strong></p>` +
         `<p>${esc(cleanMessage).replace(/\n/g, '<br/>')}</p>`,
@@ -81,7 +100,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invio non riuscito. Riprova più tardi.', fallback: true }, { status: 502 });
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, tier });
   } catch (error) {
     console.error('feedback error:', error);
     return NextResponse.json(

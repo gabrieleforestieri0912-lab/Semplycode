@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, ChangeEvent, FormEvent } from 'react';
+import React, { useEffect, useState, ChangeEvent, FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Send, CheckCircle, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -8,6 +8,8 @@ import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import CodeFloatBackground from '@/app/components/CodeFloatBackground';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSupabaseSession } from '@/lib/auth';
+import { supportTier, type SupportTier } from '@/lib/support';
 
 function HeroBackground() {
   return (
@@ -73,6 +75,12 @@ export default function FeedbackPage() {
       send: 'Invia Feedback',
       footnote: "Cliccando “Invia” il messaggio viene spedito direttamente al team Semplycode.",
       categories: ['Feedback generale', 'Segnalazione bug', 'Richiesta funzionalità', 'Richiesta supporto', 'Altro'] as string[],
+      accountEmail: "Email dell'account",
+      tierNote: {
+        priority: (e: string) => `Hai il piano Pro: la richiesta arriva come prioritaria e la leggiamo per prima. Ti rispondiamo a ${e}.`,
+        email: (e: string) => `Con Starter hai il supporto via email: ti rispondiamo a ${e}.`,
+        standard: () => "Ti rispondiamo appena possibile all'email indicata. Starter e Pro includono il supporto via email, Pro anche la priorità.",
+      } as Record<SupportTier, (e: string) => string>,
     },
     en: {
       thanks: 'Thanks for your feedback!',
@@ -92,6 +100,12 @@ export default function FeedbackPage() {
       send: 'Send Feedback',
       footnote: 'Clicking "Send" delivers the message directly to the Semplycode team.',
       categories: ['General feedback', 'Bug report', 'Feature request', 'Support request', 'Other'] as string[],
+      accountEmail: 'Account email',
+      tierNote: {
+        priority: (e: string) => `You're on Pro: your request is marked as priority and read first. We'll reply to ${e}.`,
+        email: (e: string) => `Starter includes email support: we'll reply to ${e}.`,
+        standard: () => "We'll reply as soon as we can to the email you give us. Starter and Pro include email support; Pro also gets priority.",
+      } as Record<SupportTier, (e: string) => string>,
     },
   }[language];
   const [formData, setFormData] = useState<FormData>({
@@ -104,6 +118,26 @@ export default function FeedbackPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [viaMailto, setViaMailto] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const { user } = useSupabaseSession();
+  const accountEmail = user?.email ?? null;
+  const [tier, setTier] = useState<SupportTier>('standard');
+
+  // /feedback?topic=support apre il modulo già su "Richiesta supporto".
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('topic') === 'support') {
+      setFormData((prev) => ({ ...prev, category: 'support' }));
+    }
+  }, []);
+
+  // Utente loggato: email dell'account e livello di supporto del suo piano.
+  useEffect(() => {
+    if (!accountEmail) return;
+    setFormData((prev) => ({ ...prev, email: accountEmail }));
+    fetch('/api/usage/stats')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { plan?: string } | null) => setTier(supportTier(d?.plan)))
+      .catch(() => {});
+  }, [accountEmail]);
 
   const categories: Category[] = [
     { value: 'general', label: t.categories[0] },
@@ -234,12 +268,13 @@ export default function FeedbackPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#475569] mb-2">Email</label>
+              <label className="block text-sm font-medium text-[#475569] mb-2">{accountEmail ? t.accountEmail : 'Email'}</label>
               <input
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
+                readOnly={!!accountEmail}
                 required
                 className="w-full bg-white border border-[#e2e8f0] rounded-xl px-4 py-3 text-[#0f172a] placeholder:text-[#64748b] focus:outline-none focus:border-primary"
                 placeholder={t.emailPh}
@@ -297,6 +332,9 @@ export default function FeedbackPage() {
             </p>
           )}
 
+          <p className="text-sm text-center text-[#475569]">
+            {t.tierNote[tier](accountEmail || formData.email)}
+          </p>
           <p className="text-xs text-center text-[#64748b]">
             {t.footnote}
           </p>

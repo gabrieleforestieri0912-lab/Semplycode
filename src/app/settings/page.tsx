@@ -20,7 +20,9 @@ import {
   Shield,
   FolderDown,
 } from "lucide-react";
+import Link from "next/link";
 import { useLanguage } from "../../context/LanguageContext";
+import { supportTier } from "@/lib/support";
 import { useTheme } from "@/context/ThemeContext";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
@@ -88,6 +90,8 @@ export default function SettingsPage() {
       lastName: "Cognome",
       emailLocked: "L'email non può essere modificata.",
       subscription: "Abbonamento",
+      support: { priority: "Supporto prioritario", email: "Supporto via email", standard: "Scrivici" },
+      supportCta: "Contatta il supporto",
       tokensFree: "30 crediti / mese ≈ ~6 analisi",
       tokensStarter: "1.500 crediti / mese ≈ ~300 analisi",
       tokensPro: "3.000 crediti / mese ≈ ~600 analisi",
@@ -123,6 +127,8 @@ export default function SettingsPage() {
       lastName: "Last name",
       emailLocked: "Email cannot be changed.",
       subscription: "Subscription",
+      support: { priority: "Priority support", email: "Email support", standard: "Write to us" },
+      supportCta: "Contact support",
       tokensFree: "30 credits / mo ≈ ~6 analyses",
       tokensStarter: "1,500 credits / mo ≈ ~300 analyses",
       tokensPro: "3,000 credits / mo ≈ ~600 analyses",
@@ -373,13 +379,19 @@ export default function SettingsPage() {
               <p className="text-xs text-[#64748b] mt-2">{tokenLabel}</p>
             </div>
             {user.plan === "free" && (
-              <a
+              <Link
                 href="/#prezzi"
                 className="shrink-0 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-semibold rounded-xl shadow shadow-emerald-500/20 hover:brightness-110 transition-all"
               >
                 Upgrade
-              </a>
+              </Link>
             )}
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+            <span className="text-[#64748b]">{t.support[supportTier(user.plan)]}</span>
+            <Link href="/feedback?topic=support" className="font-medium text-emerald-700 hover:underline">
+              {t.supportCta}
+            </Link>
           </div>
         </motion.div>
 

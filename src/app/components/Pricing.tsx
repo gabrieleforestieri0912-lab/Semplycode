@@ -107,7 +107,7 @@ const T: Record<"it" | "en", SectionTranslation> = {
           "Fino a 3 file per richiesta e import da GitHub",
           "Esportazione in Markdown e link di condivisione",
           "50 chat salvate e 100 note",
-          "Supporto via email",
+          "Supporto via email: rispondiamo all'indirizzo del tuo account",
         ],
       },
       {
@@ -122,7 +122,7 @@ const T: Record<"it" | "en", SectionTranslation> = {
           "Tutte le modalità, compresa Creazione",
           "Fino a 5 file, ZIP e import da GitHub",
           "200 chat salvate e 500 note",
-          "Supporto prioritario",
+          "Supporto prioritario: le tue richieste si leggono per prime",
         ],
       },
       {
@@ -185,7 +185,7 @@ const T: Record<"it" | "en", SectionTranslation> = {
           "Up to 3 files per request and GitHub import",
           "Markdown export and share links",
           "50 saved chats and 100 notes",
-          "Email support",
+          "Email support: we reply to your account address",
         ],
       },
       {
@@ -200,7 +200,7 @@ const T: Record<"it" | "en", SectionTranslation> = {
           "Every mode, including Creation",
           "Up to 5 files, ZIP and GitHub import",
           "200 saved chats and 500 notes",
-          "Priority support",
+          "Priority support: your requests are read first",
         ],
       },
       {
