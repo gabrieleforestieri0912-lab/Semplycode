@@ -2,6 +2,9 @@
 
 Semplycode è una webapp per l'analisi e la comprensione del codice tramite AI: scompone la logica complessa, trova i bug, spiega i pattern in linguaggio semplice e insegna a scrivere codice migliore. Include una **Chrome Extension** (sidepanel) che analizza il codice selezionato su qualsiasi pagina web.
 
+- Guida d'uso per gli utenti: [`/docs`](https://semplycode.vercel.app/docs) (contenuti in `src/lib/docs/guide.ts`)
+- Cronologia delle versioni: [CHANGELOG.md](CHANGELOG.md) e [`/changelog`](https://semplycode.vercel.app/changelog). Dopo aver modificato `src/lib/docs/changelog.ts` esegui `npm run changelog`.
+
 > Principio guida: **stessa identità, stesso account, stesso "cervello" AI — esperienze diverse per contesti diversi.**
 
 ---
@@ -17,7 +20,7 @@ Semplycode è una webapp per l'analisi e la comprensione del codice tramite AI: 
 | Auth | Supabase Auth (email/password, OAuth Google/GitHub, OTP via email) |
 | AI Engine | xKiro OpenAI-compatible (default `qwen/qwen3-coder-plus:free`) |
 | Pagamenti | Stripe (subscription model) |
-| Email | Resend (OTP login code), Nodemailer SMTP (password reset, se configurato) |
+| Email | Supabase Auth (OTP login code), Resend (feedback), Nodemailer SMTP (password reset, se configurato) |
 | Rate Limiting | Redis (`ioredis`, fallback in-memory) |
 | Editor | CodeMirror 6 |
 | Markdown | react-markdown + remark-gfm (report AI stile editor) |
@@ -79,7 +82,7 @@ Semplycode è una webapp per l'analisi e la comprensione del codice tramite AI: 
 │       └── LanguageContext.tsx    # Toggle lingua IT/EN
 │       └── ThemeContext.tsx       # Tema light/dark
 ├── supabase/supabase-schema.sql  # Schema completo Supabase (token + note + RLS)
-├── chrome-extension/
+├── extension/
 │   ├── manifest.json              # MV3, sidepanel + context menu, permessi minimi
 │   ├── background.js              # Service worker (sidepanel, context menu)
 │   ├── content-script.js · content-styles.css
@@ -253,7 +256,7 @@ Il prompt system viene costruito in `analysisPrompts.ts`:
 - **Salvataggio**: nota salvata subito con stato `pending`; la categorizzazione AI è asincrona (fire-and-forget + batch `categorize-pending` all'apertura del cassetto).
 - **Categorie**: normalizzate per utente (`categories` UNIQUE su `lower(name)`); l'AI riusa gli id esistenti e crea solo nomi nuovi.
 - **Percorsi**: `learning_paths` + `learning_path_notes` per raggruppare note correlate.
-- **Ripetizione spaziata (Leitner)**: `leitner_box` 0-4, intervalli 3/7/14/30/60gg; `POST /api/notes/[id]/review` avanza/retrocede il box.
+- **Ripetizione spaziata (Leitner)**: `leitner_box` 0-4, intervalli 3/7/14/30gg (risposta sbagliata: scende di un box, ripasso dopo 1 giorno); `POST /api/notes/[id]/review` avanza/retrocede il box.
 - **Sincronizzazione**: polling 30s + refetch su `visibilitychange`/focus (webapp ed estensione); Supabase Realtime come miglioramento progressivo sulla webapp.
 - **Stesso DB per entrambe**: una nota salvata dall'estensione è lo stesso record visibile nella webapp (stesso account via email). Nessuna sincronizzazione manuale.
 - **Ospiti**: le note richiedono account (prompt di login/registrazione).
@@ -268,7 +271,7 @@ Il prompt system viene costruito in `analysisPrompts.ts`:
 - **Sezione account**: piani di abbonamento identici al Pricing webapp (Gratis/Starter/Pro/Enterprise), piano corrente evidenziato via `/api/usage/stats`.
 - **Micro-azioni**: Salva nel cassetto / Copia risposta / Apri nella webapp (deep link `/notes?note=<id>`).
 - **Dark theme di default** con toggle; persistenza in `chrome.storage.local`.
-- **Build API client**: `npm run build:extension-api` → esbuild produce `chrome-extension/api-client.js` da `src/lib/apiClient.extension.ts` (unica fonte di verità per URL, errori, shape).
+- **Build API client**: `npm run build:extension-api` → esbuild produce `chrome-extension/api-client.js` (attenzione: la cartella reale è `extension/`, lo script va aggiornato) da `src/lib/apiClient.extension.ts` (unica fonte di verità per URL, errori, shape).
 
 ---
 
@@ -325,6 +328,7 @@ npm run dev                  # http://localhost:3000
 npm run build:extension-api  # rigenera chrome-extension/api-client.js
 npm run build                # build di produzione
 npm run lint                 # eslint
+npm run changelog            # rigenera CHANGELOG.md da src/lib/docs/changelog.ts
 npx tsc --noEmit             # typecheck (obbligatorio prima di ogni commit)
 ```
 

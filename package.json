@@ -1,6 +1,6 @@
 {
   "name": "semplycode",
-  "version": "0.1.0",
+  "version": "0.10.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,7 +9,8 @@
     "build:extension-api": "esbuild src/lib/apiClient.extension.ts --bundle --format=iife --platform=browser --target=es2020 --outfile=chrome-extension/api-client.js",
     "build:extension-codemirror": "esbuild chrome-extension/codemirror-entry.js --bundle --minify --format=iife --platform=browser --target=es2020 --outfile=chrome-extension/codemirror-bundle.js",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "changelog": "node scripts/gen-changelog.mts"
   },
   "dependencies": {
     "@codemirror/lang-css": "^6.3.1",

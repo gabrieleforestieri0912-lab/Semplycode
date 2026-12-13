@@ -18,6 +18,8 @@ const Footer = () => {
       chromeExtension: "Estensione Chrome",
       support: "Supporto",
       sendFeedback: "Invia Feedback",
+      docs: "Guida d’uso",
+      changelog: "Changelog",
       legal: "Legale",
       privacy: "Privacy",
       terms: "Termini di Servizio",
@@ -33,6 +35,8 @@ const Footer = () => {
       chromeExtension: "Chrome Extension",
       support: "Support",
       sendFeedback: "Send Feedback",
+      docs: "User guide",
+      changelog: "Changelog",
       legal: "Legal",
       privacy: "Privacy",
       terms: "Terms of Service",
@@ -110,6 +114,16 @@ const Footer = () => {
                 <span className="h-px w-4 bg-emerald-400/60" />
               </h4>
               <ul className="space-y-3 text-sm">
+                <li>
+                  <Link href="/docs" className="text-slate-400 hover:text-emerald-400 hover:underline transition-all duration-200 hover:translate-x-0.5 inline-block">
+                    {t.docs}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/changelog" className="text-slate-400 hover:text-emerald-400 hover:underline transition-all duration-200 hover:translate-x-0.5 inline-block">
+                    {t.changelog}
+                  </Link>
+                </li>
                 <li>
                   <Link href="/feedback" className="text-slate-400 hover:text-emerald-400 hover:underline transition-all duration-200 hover:translate-x-0.5 inline-block">
                     {t.sendFeedback}
