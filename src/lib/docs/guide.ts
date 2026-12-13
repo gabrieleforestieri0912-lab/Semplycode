@@ -279,6 +279,11 @@ const it: DocsCopy = {
           type: 'p',
           text: 'Nel pannello inserisci la tua email e premi **Invia codice di accesso**. Ti arriva un codice di 6 cifre: scrivilo e premi **Verifica codice**. L’accesso dura 30 giorni.',
         },
+        { type: 'h3', text: 'Lingua' },
+        {
+          type: 'p',
+          text: 'L’estensione è in italiano e in inglese. Usa la lingua che hai scelto nella webapp; se non hai ancora aperto la webapp, quella di Chrome. Il pulsante **IT**/**EN** nella barra laterale del pannello la cambia solo per l’estensione, finché non scegli un’altra lingua nella webapp.',
+        },
         { type: 'h3', text: 'Uso' },
         {
           type: 'list',
@@ -646,14 +651,19 @@ const en: DocsCopy = {
         { type: 'h3', text: 'Signing in' },
         {
           type: 'p',
-          text: 'The extension is in Italian for now. In the panel enter your email and press **Invia codice di accesso** (send sign-in code). You get a 6-digit code: type it and press **Verifica codice** (verify code). The session lasts 30 days.',
+          text: 'In the panel enter your email and press **Send sign-in code**. You get a 6-digit code: type it and press **Verify code**. The session lasts 30 days.',
+        },
+        { type: 'h3', text: 'Language' },
+        {
+          type: 'p',
+          text: 'The extension is in Italian and English. It uses the language you picked in the web app or, if you haven’t opened the web app yet, Chrome’s. The **IT**/**EN** button in the panel’s sidebar changes it for the extension only, until you pick another language in the web app.',
         },
         { type: 'h3', text: 'Using it' },
         {
           type: 'list',
           items: [
-            'Select code on a page, right-click, **Spiega con Semplycode AI** (explain with Semplycode AI). The panel opens with the code already in the editor.',
-            'The panel has the same modes as the web app; under the answer you find **Salva nel cassetto** (save to drawer) and **Copia** (copy). From a note you can open it in the web app.',
+            'Select code on a page, right-click, **Explain with Semplycode AI**. The panel opens with the code already in the editor.',
+            'The panel has the same modes as the web app; under the answer you find **Save to drawer** and **Copy**. From a note you can open it in the web app.',
             'The Drawer tab shows your notes; the [[?]] button replays the guided tour.',
           ],
         },

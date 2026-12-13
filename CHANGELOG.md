@@ -13,6 +13,7 @@ Home rinnovata, tema chiaro di default
 - Tutto il sito in inglese: privacy, termini, pagine 404 ed errore, titolo della scheda, messaggi della chat e degli errori, testi dell’export
 - Supporto per piano: le richieste da Starter arrivano con l’email dell’account per la risposta, quelle da Pro marcate come prioritarie
 - Link “Contatta il supporto” nelle Impostazioni e sezione Supporto nella guida
+- Estensione Chrome in italiano e inglese: pannello, menu del tasto destro e tour seguono la lingua scelta nella webapp o, in mancanza, quella di Chrome; il pulsante IT/EN del pannello la cambia
 
 ### Modificato
 

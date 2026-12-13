@@ -6,6 +6,25 @@ const MAX_SELECTION_LEN = 12000;
 let floatBtn = null;
 let highlightMark = null;
 
+// Testi del pulsante nella lingua dell'estensione: il background li salva in
+// chrome.storage.local (`uiStrings`); prima di allora vale la lingua di Chrome.
+let uiStrings = {};
+
+function t(key) {
+  return uiStrings[key] || chrome.i18n.getMessage(key) || key;
+}
+
+try {
+  chrome.storage.local.get('uiStrings', (data) => {
+    if (!chrome.runtime.lastError && data && data.uiStrings) uiStrings = data.uiStrings;
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.uiStrings) uiStrings = changes.uiStrings.newValue || {};
+  });
+} catch (_) {
+  // Estensione ricaricata: il contesto del content script non è più valido.
+}
+
 function removeUi() {
   if (floatBtn) {
     floatBtn.remove();
@@ -346,9 +365,9 @@ function showFloatButton(rect, text) {
     <span class="semplycode-float-icon" aria-hidden="true">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L2 12l6 8"/><path d="M16 4l6 8-6 8"/></svg>
     </span>
-    Analizza con Semplycode
   `;
-  floatBtn.title = 'Invia il testo selezionato all\'AI';
+  floatBtn.append(t('floatAnalyze'));
+  floatBtn.title = t('floatTitle');
 
   const top = Math.min(rect.bottom + window.scrollY + 8, window.scrollY + window.innerHeight - 48);
   const left = Math.min(
@@ -377,7 +396,8 @@ function showFloatButton(rect, text) {
         }
         if (response && response.reason === 'not-code') {
           floatBtn.disabled = false;
-          floatBtn.innerHTML = `<span class="semplycode-warning-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> Testo non riconosciuto come codice`;
+          floatBtn.innerHTML = `<span class="semplycode-warning-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> `;
+          floatBtn.append(t('floatNotCode'));
           floatBtn.style.borderColor = '#f59e0b';
           floatBtn.style.color = '#f59e0b';
           setTimeout(removeUi, 2000);
@@ -390,7 +410,7 @@ function showFloatButton(rect, text) {
     }
     
     floatBtn.disabled = true;
-    floatBtn.textContent = 'Apertura pannello…';
+    floatBtn.textContent = t('floatOpening');
     setTimeout(removeUi, 1200);
   });
 

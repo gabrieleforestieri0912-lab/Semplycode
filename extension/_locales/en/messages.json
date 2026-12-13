@@ -1,0 +1,569 @@
+{
+  "extName": {
+    "message": "Semplycode AI Co-Pilot"
+  },
+  "extDescription": {
+    "message": "Select and highlight code on any web page and analyze it with Semplycode AI in the side panel."
+  },
+  "actionTitle": {
+    "message": "Semplycode Co-Pilot"
+  },
+  "menuExplain": {
+    "message": "Explain with Semplycode AI"
+  },
+  "menuExplainCode": {
+    "message": "Explain the code with Semplycode"
+  },
+  "floatAnalyze": {
+    "message": "Analyze with Semplycode"
+  },
+  "floatTitle": {
+    "message": "Send the selected text to the AI"
+  },
+  "floatNotCode": {
+    "message": "Text not recognized as code"
+  },
+  "floatOpening": {
+    "message": "Opening panel…"
+  },
+  "authEmailLabel": {
+    "message": "Email"
+  },
+  "authEmailPlaceholder": {
+    "message": "name@example.com"
+  },
+  "authSendCode": {
+    "message": "Send sign-in code"
+  },
+  "authSending": {
+    "message": "Sending..."
+  },
+  "authCodeSentTo": {
+    "message": "We sent a 6-digit code to"
+  },
+  "authVerify": {
+    "message": "Verify code"
+  },
+  "authVerifying": {
+    "message": "Verifying..."
+  },
+  "authResend": {
+    "message": "Send again"
+  },
+  "authFootLine1": {
+    "message": "Sign in with the same account as the web app"
+  },
+  "authFootLine2": {
+    "message": "to save notes and analyses to the drawer."
+  },
+  "authErrEmail": {
+    "message": "Enter a valid email"
+  },
+  "authErrSendStatus": {
+    "message": "Error $STATUS$ while sending the code",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "authErr500": {
+    "message": "Internal server error (500). Check the 'npm run dev' terminal for the error details."
+  },
+  "authErr429": {
+    "message": "Too many attempts. Wait a minute before trying again."
+  },
+  "authErrUnknown": {
+    "message": "Unknown error while sending the code."
+  },
+  "authErrLocal": {
+    "message": "Can't reach the local server. Make sure 'npm run dev' is running on http://localhost:3000"
+  },
+  "authErrCode": {
+    "message": "Enter the code you received by email"
+  },
+  "authErrInvalidCode": {
+    "message": "Invalid or expired code"
+  },
+  "authErrVerify": {
+    "message": "Error while verifying the code."
+  },
+  "authCodeExpired": {
+    "message": "Code expired. Request a new one."
+  },
+  "authCodeValidFor": {
+    "message": "Code valid for $SECONDS$s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "authResendIn": {
+    "message": "You can request a new code in $SECONDS$s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "authErrResend": {
+    "message": "Couldn't resend the code. Try again."
+  },
+  "authErrNetwork": {
+    "message": "Couldn't send the code. Check your connection."
+  },
+  "sessionExpired": {
+    "message": "Session expired. Sign in again."
+  },
+  "navPlayground": {
+    "message": "Playground"
+  },
+  "navNotes": {
+    "message": "Notes drawer"
+  },
+  "navAccount": {
+    "message": "Account and plans"
+  },
+  "langToggleTitle": {
+    "message": "Language / Lingua"
+  },
+  "langToggleAria": {
+    "message": "Change language"
+  },
+  "themeToggle": {
+    "message": "Change theme"
+  },
+  "tourReplay": {
+    "message": "Replay the tour"
+  },
+  "logout": {
+    "message": "Sign out"
+  },
+  "guest": {
+    "message": "Guest"
+  },
+  "modeSelectTitle": {
+    "message": "AI mode"
+  },
+  "modeCorrection": {
+    "message": "Correction"
+  },
+  "modeRevision": {
+    "message": "Revision"
+  },
+  "modeCreation": {
+    "message": "Creation"
+  },
+  "modeHintCorrection": {
+    "message": "Correction — fixes only the errors in the code."
+  },
+  "modeHintRevision": {
+    "message": "Revision — cleans up and optimizes the code."
+  },
+  "modeHintCreation": {
+    "message": "Creation — guides you step by step to build projects in any language."
+  },
+  "copyTitle": {
+    "message": "Copy the last answer"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "saveToDrawer": {
+    "message": "Save to drawer"
+  },
+  "analyze": {
+    "message": "Analyze"
+  },
+  "analyzing": {
+    "message": "Analyzing..."
+  },
+  "analysisInProgress": {
+    "message": "Analyzing"
+  },
+  "create": {
+    "message": "Create"
+  },
+  "revise": {
+    "message": "Revise"
+  },
+  "chatLabel": {
+    "message": "AI chat"
+  },
+  "chatPlaceholder": {
+    "message": "Ask the AI..."
+  },
+  "chatSend": {
+    "message": "Send"
+  },
+  "editorSampleComment": {
+    "message": "Paste or write your code here"
+  },
+  "editorSampleFunction": {
+    "message": "example"
+  },
+  "toastSignInToSave": {
+    "message": "Sign in to save notes to the drawer."
+  },
+  "toastNothingToCopy": {
+    "message": "No answer to copy."
+  },
+  "toastCopyFailed": {
+    "message": "Couldn't copy: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastEnterCode": {
+    "message": "Add some code to the editor"
+  },
+  "userMsgCreate": {
+    "message": "Create project"
+  },
+  "userMsgRevise": {
+    "message": "Revise this code"
+  },
+  "userMsgCorrect": {
+    "message": "Fix this code"
+  },
+  "userMsgReviewWriting": {
+    "message": "Review this writing:"
+  },
+  "errorPrefix": {
+    "message": "Error"
+  },
+  "revisionErrorPrefix": {
+    "message": "Revision error"
+  },
+  "errAiStatus": {
+    "message": "Error $STATUS$ from the AI server",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "errStreaming": {
+    "message": "Streaming error"
+  },
+  "promptCorrection": {
+    "message": "You are an expert code reviewer in CORRECTION mode: fix ONLY syntax/logic errors, with no extra optimizations. Show the errors and the minimal corrected code. Answer in English."
+  },
+  "promptRevision": {
+    "message": "You are an expert code reviewer in REVISION mode: fix, clean up and optimize the code (naming, DRY, performance, readability). Provide the revised code and best practices. Answer in English."
+  },
+  "promptCreation": {
+    "message": "You are a tutor in CREATION mode: guide the user step by step to build the project from scratch. Prerequisites, folder structure, every step with commands and snippets in any language, up to a working project. Answer in English."
+  },
+  "promptModeLabel": {
+    "message": "Mode"
+  },
+  "promptCodeContextLabel": {
+    "message": "Code/context"
+  },
+  "promptChatCodeIntro": {
+    "message": "The user is working on this code:"
+  },
+  "promptChatAnswer": {
+    "message": "Answer in English, clearly and helpfully."
+  },
+  "promptChatNoCode": {
+    "message": "You are a programming expert. Answer in English, clearly and helpfully."
+  },
+  "promptProofread": {
+    "message": "You are an expert proofreader in English (and Italian if the text is in Italian). Fix spelling, grammar, punctuation and style.\nAnswer in English with this Markdown structure:\n## Revised text\n[corrected, fluent version, ready to copy]\n\n## Main corrections\n- [bullet list of the most important changes]\n\n## Style suggestions\n- [any advice to improve clarity/conciseness]\n\nKeep the original meaning, do not add new content. If the text is code, say so."
+  },
+  "notesTitle": {
+    "message": "My drawer"
+  },
+  "notesSubtitle": {
+    "message": "Your learning notes"
+  },
+  "notesCount": {
+    "message": "$COUNT$ saved notes",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notesSignIn": {
+    "message": "Sign in to use the notes drawer."
+  },
+  "notesSignInNow": {
+    "message": "Sign in now"
+  },
+  "notesLoading": {
+    "message": "Loading..."
+  },
+  "notesErrLoad": {
+    "message": "Couldn't load the notes"
+  },
+  "notesEmpty": {
+    "message": "No saved notes."
+  },
+  "notesEmptyHint": {
+    "message": "Use \"Save to drawer\" after an analysis."
+  },
+  "noteDefaultTitle": {
+    "message": "Code note"
+  },
+  "notePending": {
+    "message": "categorizing..."
+  },
+  "noteLoading": {
+    "message": "Loading note..."
+  },
+  "noteErrLoad": {
+    "message": "Couldn't load the note"
+  },
+  "noteBack": {
+    "message": "← Back to drawer"
+  },
+  "noteFrom": {
+    "message": "from $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteOriginalCode": {
+    "message": "Original code"
+  },
+  "noteExplanation": {
+    "message": "Explanation"
+  },
+  "noteRelated": {
+    "message": "Related notes"
+  },
+  "noteOpenWebapp": {
+    "message": "Open in the drawer (web app)"
+  },
+  "noteDelete": {
+    "message": "Delete"
+  },
+  "noteDeleteConfirm": {
+    "message": "Delete this note?"
+  },
+  "noteErrSave": {
+    "message": "Couldn't save the note"
+  },
+  "noteAnalyzeFirst": {
+    "message": "Analyze some code first to save it to the drawer."
+  },
+  "noteSaved": {
+    "message": "Note saved to the drawer"
+  },
+  "dateLocale": {
+    "message": "en-GB"
+  },
+  "accountTitle": {
+    "message": "My account"
+  },
+  "accountSubtitle": {
+    "message": "Plan and subscription"
+  },
+  "accountPlanFree": {
+    "message": "Free plan"
+  },
+  "accountPlanNamed": {
+    "message": "$NAME$ plan",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountSignInToSync": {
+    "message": "Sign in to sync"
+  },
+  "plansTitle": {
+    "message": "Subscription plans"
+  },
+  "plansSub": {
+    "message": "Choose the plan that fits how you learn. Plans are managed in the web app with secure payments."
+  },
+  "planPopular": {
+    "message": "Most popular"
+  },
+  "planCurrent": {
+    "message": "Current plan"
+  },
+  "planAlwaysFree": {
+    "message": "Always free"
+  },
+  "planPerMonth": {
+    "message": "€$PRICE$ /month",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "planManage": {
+    "message": "Manage in the web app"
+  },
+  "planFreeName": {
+    "message": "Free"
+  },
+  "planFreeTokens": {
+    "message": "30"
+  },
+  "planFreeNote": {
+    "message": "credits/month ≈ ~6 analyses"
+  },
+  "planFreeF1": {
+    "message": "30 credits / month ≈ ~6 analyses"
+  },
+  "planFreeF2": {
+    "message": "Standard model"
+  },
+  "planFreeF3": {
+    "message": "Web editor + language detection"
+  },
+  "planFreeF4": {
+    "message": "Basic error detection + explanation"
+  },
+  "planFreeF5": {
+    "message": "Community support"
+  },
+  "planStarterTokens": {
+    "message": "1,500"
+  },
+  "planStarterNote": {
+    "message": "credits/month ≈ ~300 analyses"
+  },
+  "planStarterF1": {
+    "message": "1,500 credits / month ≈ ~300 analyses"
+  },
+  "planStarterF2": {
+    "message": "In-depth reviews (Correction + Revision)"
+  },
+  "planStarterF3": {
+    "message": "File upload (.py, .js, .ts…) + GitHub"
+  },
+  "planStarterF4": {
+    "message": "Markdown export and links"
+  },
+  "planStarterF5": {
+    "message": "Email support"
+  },
+  "planProTokens": {
+    "message": "3,000"
+  },
+  "planProNote": {
+    "message": "credits/month ≈ ~600 analyses"
+  },
+  "planProF1": {
+    "message": "3,000 credits / month ≈ ~600 analyses"
+  },
+  "planProF2": {
+    "message": "Every type of analysis"
+  },
+  "planProF3": {
+    "message": "Up to 5 files + ZIP + GitHub"
+  },
+  "planProF4": {
+    "message": "Advanced models unlocked"
+  },
+  "planProF5": {
+    "message": "Priority support"
+  },
+  "planTeamNote": {
+    "message": "waitlist"
+  },
+  "planTeamF1": {
+    "message": "Centralized billing on request"
+  },
+  "planTeamF2": {
+    "message": "Up to 20 files per request"
+  },
+  "planTeamF3": {
+    "message": "Shared credit pool by agreed volume"
+  },
+  "planTeamF4": {
+    "message": "Every type of analysis + advanced models"
+  },
+  "planTeamF5": {
+    "message": "Shared priority support"
+  },
+  "resourcesTitle": {
+    "message": "Web app resources"
+  },
+  "resourcesSub": {
+    "message": "In-depth analyses, full history and settings open in the web app with the same account."
+  },
+  "cardNotesSub": {
+    "message": "Full view and learning paths"
+  },
+  "cardSettingsTitle": {
+    "message": "Web app settings"
+  },
+  "cardSettingsSub": {
+    "message": "Profile, theme, language"
+  },
+  "cardWebappTitle": {
+    "message": "Open the web app"
+  },
+  "cardWebappSub": {
+    "message": "In-depth analyses and history"
+  },
+  "cardLoginTitle": {
+    "message": "Sign in"
+  },
+  "cardLoginSub": {
+    "message": "Save notes to the drawer"
+  },
+  "tourLabel": {
+    "message": "Tour"
+  },
+  "tourSkip": {
+    "message": "Skip"
+  },
+  "tourPrev": {
+    "message": "Back"
+  },
+  "tourNext": {
+    "message": "Next"
+  },
+  "tourClose": {
+    "message": "Close"
+  },
+  "tour1Title": {
+    "message": "Playground"
+  },
+  "tour1Desc": {
+    "message": "Paste your code here, press Analyze and get explanations, fixes and best practices from the AI right away."
+  },
+  "tour2Title": {
+    "message": "Notes drawer"
+  },
+  "tour2Desc": {
+    "message": "Save useful explanations to the drawer to review them whenever you want. Sign in to sync them."
+  },
+  "tour3Title": {
+    "message": "Account and plans"
+  },
+  "tour3Desc": {
+    "message": "Here you find your current plan, your remaining tokens and every subscription plan. Actions are completed in the web app."
+  },
+  "tour4Title": {
+    "message": "Tour always available"
+  },
+  "tour4Desc": {
+    "message": "This button restarts the tour at any time. Press Next to finish."
+  },
+  "tour5Title": {
+    "message": "Light/dark theme"
+  },
+  "tour5Desc": {
+    "message": "Switch the extension's theme. Your choice is remembered next time."
+  }
+}

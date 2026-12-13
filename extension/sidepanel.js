@@ -21,6 +21,26 @@ const DEV_BYPASS_AUTH = false;
 // CodeMirror 6 Editor instance
 let codeEditor = null;
 
+// ===== Lingua (vedi i18n.js) =====
+
+const I18n = window.SemplycodeI18n;
+
+function t(key, subs) {
+  return I18n.t(key, subs);
+}
+
+function langHeaders() {
+  return I18n.lang ? { "Accept-Language": I18n.lang } : {};
+}
+
+function editorSample(withEllipsis) {
+  const comment = t("editorSampleComment") + (withEllipsis ? "..." : "");
+  const fn = t("editorSampleFunction");
+  return withEllipsis
+    ? `// ${comment}\n\nfunction ${fn}() {\n  console.log("Hello from Semplycode");\n}\n`
+    : `// ${comment}\n\nfunction ${fn}() {\n  console.log('Hello from Semplycode');\n}`;
+}
+
 // ===== Helpers =====
 
 function escapeHtml(str) {
@@ -131,7 +151,7 @@ function enhanceFallbackEditor(textarea) {
   });
 
   if (!textarea.value.trim()) {
-    textarea.value = '// Incolla o scrivi il tuo codice qui...\n\nfunction esempio() {\n  console.log("Hello from Semplycode");\n}\n';
+    textarea.value = editorSample(true);
     textarea.selectionStart = textarea.selectionEnd = 0;
   }
 }
@@ -146,7 +166,7 @@ async function initCodeEditor() {
     const cm = window.__SemplycodeCodeMirror;
     try {
       codeEditor = new cm.EditorView({
-        doc: "// Incolla o scrivi il tuo codice qui\n\nfunction esempio() {\n  console.log('Hello from Semplycode');\n}",
+        doc: editorSample(false),
         extensions: [
           cm.basicSetup,
           cm.javascript(),
@@ -173,7 +193,7 @@ async function initCodeEditor() {
       const { oneDark } = await import('https://cdn.jsdelivr.net/npm/@codemirror/theme-one-dark@6/dist/index.js');
 
       codeEditor = new EditorView({
-        doc: "// Incolla o scrivi il tuo codice qui\n\nfunction esempio() {\n  console.log('Hello from Semplycode');\n}",
+        doc: editorSample(false),
         extensions: [basicSetup, javascript(), oneDark, EditorView.lineWrapping],
         parent: container,
       });
@@ -259,11 +279,14 @@ function getSharedApi() {
 
 async function apiFetch(path, options = {}) {
   const api = getSharedApi();
-  if (api) return api.fetch(path, options);
+  if (api) {
+    return api.fetch(path, { ...options, headers: { ...langHeaders(), ...(options.headers || {}) } });
+  }
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
+      ...langHeaders(),
       ...(currentToken && { Authorization: `Bearer ${currentToken}` }),
       ...(options.headers || {}),
     },
@@ -280,7 +303,7 @@ function handleSessionExpired() {
   showAuth();
   const emailInput = $("auth-email");
   if (emailInput && email) emailInput.value = email;
-  showToast("Sessione scaduta. Accedi di nuovo.");
+  showToast(t("sessionExpired"));
 }
 
 // ===== Screen management =====
@@ -310,68 +333,56 @@ function initHubUi() {
 
 // ===== Account & plans =====
 
+// Testi dei piani in _locales: name/tokens/note/features sono chiavi.
 const ACCOUNT_PLANS = [
   {
     id: "free",
-    name: "Gratis",
+    name: "planFreeName",
     price: "0",
-    tokensLabel: "30",
-    tokensNote: "crediti/mese ≈ ~6 analisi",
-    features: [
-      "30 crediti / mese ≈ ~6 analisi",
-      "Modello standard",
-      "Editor web + rilevamento lingua",
-      "Rilevamento errori base + spiegazione",
-      "Supporto Community",
-    ],
+    tokensLabel: "planFreeTokens",
+    tokensNote: "planFreeNote",
+    features: ["planFreeF1", "planFreeF2", "planFreeF3", "planFreeF4", "planFreeF5"],
     popular: false,
   },
   {
     id: "starter",
-    name: "Starter",
+    name: null, // nome proprio, uguale in tutte le lingue
+    displayName: "Starter",
     price: "4.99",
-    tokensLabel: "1.500",
-    tokensNote: "crediti/mese ≈ ~300 analisi",
-    features: [
-      "1.500 crediti / mese ≈ ~300 analisi",
-      "Review approfondite (Correzione + Revisione)",
-      "Upload file (.py, .js, .ts…) + GitHub",
-      "Export Markdown e link",
-      "Supporto via Email",
-    ],
+    tokensLabel: "planStarterTokens",
+    tokensNote: "planStarterNote",
+    features: ["planStarterF1", "planStarterF2", "planStarterF3", "planStarterF4", "planStarterF5"],
     popular: false,
   },
   {
     id: "pro",
-    name: "Pro",
+    name: null,
+    displayName: "Pro",
     price: "7.99",
-    tokensLabel: "3.000",
-    tokensNote: "crediti/mese ≈ ~600 analisi",
-    features: [
-      "3.000 crediti / mese ≈ ~600 analisi",
-      "Tutti i tipi di analisi",
-      "Fino a 5 file + ZIP + GitHub",
-      "Modelli avanzati sbloccati",
-      "Supporto prioritario",
-    ],
+    tokensLabel: "planProTokens",
+    tokensNote: "planProNote",
+    features: ["planProF1", "planProF2", "planProF3", "planProF4", "planProF5"],
     popular: true,
   },
   {
     id: "enterprise",
-    name: "Team",
+    name: null,
+    displayName: "Team",
     price: "—",
-    tokensLabel: "—",
-    tokensNote: "lista d'attesa",
-    features: [
-      "Fatturazione centralizzata su richiesta",
-      "Fino a 20 file per richiesta",
-      "Pool crediti condiviso su volumi concordati",
-      "Tutti i tipi di analisi + modelli avanzati",
-      "Supporto prioritario condiviso",
-    ],
+    tokensLabel: null,
+    tokensNote: "planTeamNote",
+    features: ["planTeamF1", "planTeamF2", "planTeamF3", "planTeamF4", "planTeamF5"],
     popular: false,
   },
 ];
+
+function planName(plan) {
+  return plan.name ? t(plan.name) : plan.displayName;
+}
+
+function planTokens(plan) {
+  return plan.tokensLabel ? t(plan.tokensLabel) : "—";
+}
 
 function currentPlanId() {
   if (currentUser?.plan) return currentUser.plan;
@@ -387,27 +398,27 @@ function renderPlans() {
   list.innerHTML = ACCOUNT_PLANS.map((plan) => {
     const isCurrent = plan.id === currentId;
     const popularBadge = plan.popular
-      ? `<span class="plan-card-popular">Più popolare</span>`
+      ? `<span class="plan-card-popular">${escapeHtml(t("planPopular"))}</span>`
       : "";
 
     return `
       <div class="plan-card ${isCurrent ? "current" : ""}">
         <div class="plan-card-head">
           <div>
-            <span class="plan-card-name">${plan.name}</span>
+            <span class="plan-card-name">${escapeHtml(planName(plan))}</span>
             ${popularBadge}
-            ${isCurrent ? '<span class="plan-card-popular">Piano attuale</span>' : ""}
+            ${isCurrent ? `<span class="plan-card-popular">${escapeHtml(t("planCurrent"))}</span>` : ""}
           </div>
-          <span class="plan-card-tokens">${plan.tokensLabel} <span style="font-weight:500;color:var(--text-faint);">${plan.tokensNote}</span></span>
+          <span class="plan-card-tokens">${escapeHtml(planTokens(plan))} <span style="font-weight:500;color:var(--text-faint);">${escapeHtml(t(plan.tokensNote))}</span></span>
         </div>
         <div class="plan-card-price">
-          ${plan.price === "0" ? "Sempre gratis" : "€" + plan.price + " /mese"}
+          ${escapeHtml(plan.price === "0" ? t("planAlwaysFree") : t("planPerMonth", plan.price))}
         </div>
         <ul class="plan-card-features">
-          ${plan.features.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}
+          ${plan.features.map((f) => `<li>${escapeHtml(t(f))}</li>`).join("")}
         </ul>
         <button class="btn btn-primary plan-card-cta" data-plan="${plan.id}">
-          ${isCurrent ? "Piano attuale" : "Gestisci nella webapp"}
+          ${escapeHtml(isCurrent ? t("planCurrent") : t("planManage"))}
         </button>
       </div>
     `;
@@ -455,45 +466,22 @@ function updateAccountSummary() {
 
   const plan = ACCOUNT_PLANS.find((p) => p.id === currentPlanId()) || ACCOUNT_PLANS[0];
 
-  nameEl.textContent = plan.id === "free" ? "Piano Gratuito" : "Piano " + plan.name;
-  tokensEl.textContent = `${plan.tokensLabel} ${plan.tokensNote}${
-    currentUser ? ` · ${currentUser.email}` : " · Accedi per sincronizzare"
+  nameEl.textContent = plan.id === "free" ? t("accountPlanFree") : t("accountPlanNamed", planName(plan));
+  tokensEl.textContent = `${planTokens(plan)} ${t(plan.tokensNote)}${
+    currentUser ? ` · ${currentUser.email}` : ` · ${t("accountSignInToSync")}`
   }`;
-  if (subtitle) {
-    subtitle.textContent = currentUser
-      ? "Piano e abbonamento"
-      : "Piano e abbonamento";
-  }
+  if (subtitle) subtitle.textContent = t("accountSubtitle");
 }
 
 // ===== Guided tour =====
 
+// title/desc sono chiavi di _locales.
 const TOUR_STEPS = [
-  {
-    selector: '.nav-item[data-section="playground"]',
-    title: "Playground",
-    desc: "Incolla qui il tuo codice, premi Analizza e ottieni subito spiegazioni, fix e best practice con l'AI.",
-  },
-  {
-    selector: '.nav-item[data-section="notes"]',
-    title: "Cassetto note",
-    desc: "Salva le spiegazioni utili nel cassetto per rivederle quando vuoi. Accedi per sincronizzarle.",
-  },
-  {
-    selector: '.nav-item[data-section="account"]',
-    title: "Account e piani",
-    desc: "Qui trovi il tuo piano attuale, i token rimanenti e tutti i piani di abbonamento. Le azioni si completano nella webapp.",
-  },
-  {
-    selector: '#tour-btn',
-    title: "Guida sempre disponibile",
-    desc: "Questo pulsante fa ripartire la guida in qualsiasi momento. Premi Avanti per concludere.",
-  },
-  {
-    selector: '#theme-toggle',
-    title: "Tema chiaro/scuro",
-    desc: "Alterna il tema dell'estensione. La tua scelta viene ricordata al prossimo avvio.",
-  },
+  { selector: '.nav-item[data-section="playground"]', title: "tour1Title", desc: "tour1Desc" },
+  { selector: '.nav-item[data-section="notes"]', title: "tour2Title", desc: "tour2Desc" },
+  { selector: '.nav-item[data-section="account"]', title: "tour3Title", desc: "tour3Desc" },
+  { selector: '#tour-btn', title: "tour4Title", desc: "tour4Desc" },
+  { selector: '#theme-toggle', title: "tour5Title", desc: "tour5Desc" },
 ];
 
 let tourActive = false;
@@ -566,11 +554,11 @@ function showTourStep() {
   const prevBtn = $("tour-prev");
   const nextBtn = $("tour-next");
 
-  if (titleEl) titleEl.textContent = step.title;
-  if (descEl) descEl.textContent = step.desc;
+  if (titleEl) titleEl.textContent = t(step.title);
+  if (descEl) descEl.textContent = t(step.desc);
   if (labelEl) labelEl.textContent = `${tourIndex + 1} / ${TOUR_STEPS.length}`;
   if (prevBtn) prevBtn.style.visibility = tourIndex === 0 ? "hidden" : "visible";
-  if (nextBtn) nextBtn.textContent = tourIndex === TOUR_STEPS.length - 1 ? "Chiudi" : "Avanti";
+  if (nextBtn) nextBtn.textContent = tourIndex === TOUR_STEPS.length - 1 ? t("tourClose") : t("tourNext");
 
   if (overlay) overlay.classList.add("show");
   positionSpotlight(step);
@@ -648,6 +636,7 @@ function initAuth() {
   const codeStep = $("auth-code-step");
   const emailInput = $("auth-email");
   const sendBtn = $("auth-send-code");
+  const sendBtnLabel = $("auth-send-code-label");
   const codeInput = $("auth-code");
   const verifyBtn = $("auth-verify");
   const resendBtn = $("auth-resend");
@@ -666,12 +655,12 @@ function initAuth() {
   sendBtn.onclick = async () => {
     const email = emailInput.value.trim();
     if (!email) {
-      showError("Inserisci una email valida");
+      showError(t("authErrEmail"));
       return;
     }
 
     sendBtn.disabled = true;
-    sendBtn.textContent = "Invio in corso...";
+    if (sendBtnLabel) sendBtnLabel.textContent = t("authSending");
     if (errorBox) errorBox.style.display = "none";
 
     try {
@@ -679,7 +668,7 @@ function initAuth() {
       console.log('[Semplycode] Invio codice a:', url);
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...langHeaders() },
         body: JSON.stringify({ email }),
       });
 
@@ -691,14 +680,14 @@ function initAuth() {
       }
 
       if (!res.ok) {
-        const msg = data.error || data.message || `Errore ${res.status} durante l'invio del codice`;
+        const msg = data.error || data.message || t("authErrSendStatus", String(res.status));
         console.error("Send login code failed:", msg, data);
 
         if (res.status === 500) {
-          throw new Error("Errore interno del server (500). Controlla il terminale di 'npm run dev' per il dettaglio dell'errore.");
+          throw new Error(t("authErr500"));
         }
         if (res.status === 429) {
-          throw new Error("Troppi tentativi. Aspetta un minuto prima di riprovare.");
+          throw new Error(t("authErr429"));
         }
 
         throw new Error(msg);
@@ -721,40 +710,40 @@ function initAuth() {
       console.error("Errore invio codice:", err);
       const isLocal = API_BASE.includes("localhost");
 
-      let userMessage = err.message || "Errore sconosciuto durante l'invio del codice.";
+      let userMessage = err.message || t("authErrUnknown");
 
       if (isLocal && !err.message?.includes("500")) {
-        userMessage = "Impossibile contattare il server locale. Assicurati che 'npm run dev' sia in esecuzione su http://localhost:3000";
+        userMessage = t("authErrLocal");
       }
 
       showError(userMessage);
     } finally {
       sendBtn.disabled = false;
-      sendBtn.textContent = "Invia codice di accesso";
+      if (sendBtnLabel) sendBtnLabel.textContent = t("authSendCode");
     }
   };
 
   verifyBtn.onclick = async () => {
     const code = codeInput.value.trim();
     if (!code) {
-      showError("Inserisci il codice ricevuto via email");
+      showError(t("authErrCode"));
       return;
     }
 
     verifyBtn.disabled = true;
-    verifyBtn.textContent = "Verifica...";
+    verifyBtn.textContent = t("authVerifying");
     if (errorBox) errorBox.style.display = "none";
 
     try {
       const res = await fetch(`${API_BASE}/auth/verify-login-code`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...langHeaders() },
         body: JSON.stringify({ email: emailForCode, code }),
       });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data.error || data.message || "Codice non valido o scaduto");
+        throw new Error(data.error || data.message || t("authErrInvalidCode"));
       }
 
       currentToken = data.token || null;
@@ -767,10 +756,10 @@ function initAuth() {
       fetchAccountPlan();
     } catch (err) {
       console.error("Errore verifica codice:", err);
-      showError(err.message || "Errore durante la verifica del codice.");
+      showError(err.message || t("authErrVerify"));
     } finally {
       verifyBtn.disabled = false;
-      verifyBtn.textContent = "Verifica codice";
+      verifyBtn.textContent = t("authVerify");
     }
   };
 
@@ -786,11 +775,11 @@ function initAuth() {
     const tick = () => {
       const left = Math.max(0, Math.round((end - Date.now()) / 1000));
       if (left <= 0) {
-        expiryEl.textContent = "Codice scaduto. Richiedine uno nuovo.";
+        expiryEl.textContent = t("authCodeExpired");
         if (codeInput) codeInput.disabled = true;
         clearInterval(codeExpiryInterval);
       } else {
-        expiryEl.textContent = `Codice valido per ${left}s`;
+        expiryEl.textContent = t("authCodeValidFor", String(left));
       }
     };
     tick();
@@ -808,7 +797,7 @@ function initAuth() {
         cooldownEl.style.display = "none";
         resendBtn.disabled = false;
       } else {
-        cooldownEl.textContent = `Puoi richiedere un nuovo codice tra ${left}s`;
+        cooldownEl.textContent = t("authResendIn", String(left));
       }
     };
     tick();
@@ -842,7 +831,7 @@ function initAuth() {
     try {
       const res = await fetch(`${API_BASE}/auth/send-login-code`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...langHeaders() },
         body: JSON.stringify({ email: emailForCode }),
       });
 
@@ -852,11 +841,11 @@ function initAuth() {
       } else {
         const data = await res.json().catch(() => ({}));
         console.error("Resend failed:", data.error || res.status);
-        showError("Errore durante il reinvio. Riprova.");
+        showError(t("authErrResend"));
       }
     } catch (e) {
       console.error("Errore durante il reinvio del codice:", e);
-      showError("Impossibile inviare il codice. Controlla la connessione.");
+      showError(t("authErrNetwork"));
       resendBtn.disabled = false;
     }
   };
@@ -926,7 +915,10 @@ function addLoadingMessage() {
   const container = $("chat-messages");
   const div = document.createElement("div");
   div.className = "msg msg-loading";
-  div.innerHTML = `Analisi in corso<span class="dots"></span>`;
+  div.textContent = t("analysisInProgress");
+  const dots = document.createElement("span");
+  dots.className = "dots";
+  div.appendChild(dots);
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
   return div;
@@ -971,7 +963,7 @@ async function sendToAI(messages) {
   if (!res.ok) {
     let data = {};
     try { data = await res.json(); } catch (_) {}
-    throw new Error(data.error || `Errore ${res.status} dal server AI`);
+    throw new Error(data.error || t("errAiStatus", String(res.status)));
   }
 
   const data = await res.json();
@@ -990,7 +982,7 @@ async function sendToAIStream(messages, onChunk, onDone, onError, extraMode) {
     if (!res.ok) {
       let data = {};
       try { data = await res.json(); } catch (_) {}
-      onError(data.error || `Errore ${res.status} dal server AI`);
+      onError(data.error || t("errAiStatus", String(res.status)));
       return;
     }
 
@@ -1020,26 +1012,26 @@ async function sendToAIStream(messages, onChunk, onDone, onError, extraMode) {
     }
     onDone(fullContent);
   } catch (err) {
-    if (err.name !== "AbortError") onError(err.message || "Errore di streaming");
+    if (err.name !== "AbortError") onError(err.message || t("errStreaming"));
   }
 }
 
 let currentMode = "correction";
 const MODE_HINTS = {
-  correction: "Correzione — corregge solo gli errori nel codice.",
-  revision: "Revisione — ripulisce e ottimizza il codice.",
-  creation: "Creazione — ti guida passo-passo a costruire progetti in ogni linguaggio.",
+  correction: "modeHintCorrection",
+  revision: "modeHintRevision",
+  creation: "modeHintCreation",
 };
 function updateModeHint() {
   const hint = $("mode-hint");
   if (!hint) return;
-  hint.textContent = MODE_HINTS[currentMode] || "";
+  hint.textContent = MODE_HINTS[currentMode] ? t(MODE_HINTS[currentMode]) : "";
   hint.style.display = hint.textContent ? "block" : "none";
   const btn = $("analyze-btn");
-  if (btn) {
-    if (currentMode === "creation") btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Crea';
-    else if (currentMode === "revision") btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Revisiona';
-    else btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Analizza';
+  if (btn && !btn.disabled) {
+    if (currentMode === "creation") btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> ' + escapeHtml(t("create"));
+    else if (currentMode === "revision") btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ' + escapeHtml(t("revise"));
+    else btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> ' + escapeHtml(t("analyze"));
   }
 }
 
@@ -1066,7 +1058,7 @@ function initPlayground() {
   if (saveNoteBtn) {
     saveNoteBtn.onclick = () => {
       if (!currentToken) {
-        showToast("Accedi per salvare le note nel cassetto.");
+        showToast(t("toastSignInToSave"));
         showAuth();
         return;
       }
@@ -1078,43 +1070,45 @@ function initPlayground() {
   if (copyNoteBtn) {
     copyNoteBtn.onclick = async () => {
       if (!lastAssistantReply) {
-        showToast("Nessuna risposta da copiare.");
+        showToast(t("toastNothingToCopy"));
         return;
       }
       try {
         await navigator.clipboard.writeText(lastAssistantReply);
-        copyNoteBtn.textContent = "Copiato";
-        setTimeout(() => (copyNoteBtn.textContent = "Copia"), 1500);
+        copyNoteBtn.textContent = t("copied");
+        setTimeout(() => (copyNoteBtn.textContent = t("copy")), 1500);
       } catch (e) {
-        showToast("Impossibile copiare: " + e.message);
+        showToast(t("toastCopyFailed", e.message));
       }
     };
   }
 
   function setAnalyzing(on) {
     analyzeBtn.disabled = on;
-    analyzeBtn.textContent = on ? "Analisi..." : "Analizza";
+    if (on) analyzeBtn.textContent = t("analyzing");
+    else updateModeHint();
   }
 
   analyzeBtn.onclick = async () => {
     const code = getEditorValue().trim();
-    if (!code) { showToast("Inserisci del codice nell'editor"); return; }
+    if (!code) { showToast(t("toastEnterCode")); return; }
 
     lastAnalyzedCode = code;
     storage.set({ draftCode: code });
     clearChat();
-    const modeLabel = currentMode === 'creation' ? 'Crea progetto' : currentMode === 'revision' ? 'Revisiona questo codice' : 'Correggi questo codice';
+    const modeLabel = currentMode === 'creation' ? t("userMsgCreate") : currentMode === 'revision' ? t("userMsgRevise") : t("userMsgCorrect");
     addMessage("user", modeLabel);
     setAnalyzing(true);
 
+    // La risposta dell'AI segue la lingua del pannello.
     const systemPrompts = {
-      correction: "Sei un esperto Code Reviewer italiano in modalità CORREZIONE: correggi SOLO gli errori sintattici/logici, senza ottimizzazioni extra. Mostra errori e codice corretto minimo.",
-      revision: "Sei un esperto Code Reviewer italiano in modalità REVISIONE: correggi, ripulisci e ottimizza il codice (naming, DRY, performance, leggibilità). Fornisci codice revisionato e best practice.",
-      creation: "Sei un tutor italiano in modalità CREAZIONE: guida passo-passo la costruzione del progetto dal nulla. Prerequisiti, struttura cartelle, ogni passo con comandi e snippet in ogni linguaggio, fino a progetto funzionante.",
+      correction: t("promptCorrection"),
+      revision: t("promptRevision"),
+      creation: t("promptCreation"),
     };
     const messages = [
       { role: "system", content: systemPrompts[currentMode] || systemPrompts.correction },
-      { role: "user", content: `Modalità: ${currentMode}\nCodice/contesto:\n\`\`\`\n${code}\n\`\`\`` },
+      { role: "user", content: `${t("promptModeLabel")}: ${currentMode}\n${t("promptCodeContextLabel")}:\n\`\`\`\n${code}\n\`\`\`` },
     ];
 
     const streaming = addStreamingMessage();
@@ -1128,7 +1122,7 @@ function initPlayground() {
       },
       (err) => {
         streaming.el.remove();
-        addMessage("assistant", "Errore: " + err);
+        addMessage("assistant", t("errorPrefix") + ": " + err);
         setAnalyzing(false);
       }
     );
@@ -1144,8 +1138,8 @@ function initPlayground() {
     chatSend.disabled = true;
 
     const systemCtx = code
-      ? `L'utente sta lavorando su questo codice:\n\`\`\`\n${code}\n\`\`\`\nRispondi in italiano in modo chiaro e utile.`
-      : "Sei un esperto di programmazione. Rispondi in italiano in modo chiaro e utile.";
+      ? `${t("promptChatCodeIntro")}\n\`\`\`\n${code}\n\`\`\`\n${t("promptChatAnswer")}`
+      : t("promptChatNoCode");
 
     const messages = [
       { role: "system", content: systemCtx },
@@ -1163,7 +1157,7 @@ function initPlayground() {
       },
       (err) => {
         streaming.el.remove();
-        addMessage("assistant", "Errore: " + err);
+        addMessage("assistant", t("errorPrefix") + ": " + err);
         chatSend.disabled = false;
       }
     );
@@ -1184,19 +1178,8 @@ async function handleRevision(text) {
   if (!codeEditor && !$("code-editor-fallback")) await initCodeEditor();
   clearChat();
   // Mostra il testo originale come messaggio utente
-  addMessage("user", `Rivedi questa scrittura:\n\n"${text.slice(0, 4000)}"`);
-  const systemPrompt = `Sei un correttore di bozze esperto in italiano (e inglese se il testo è in inglese). Correggi ortografia, grammatica, punteggiatura e stile.
-Rispondi in italiano con questa struttura Markdown:
-## Testo rivisto
-[versione corretta e fluida, pronta da copiare]
-
-## Correzioni principali
-- [elenco puntato delle modifiche più importanti]
-
-## Suggerimenti di stile
-- [eventuali consigli per migliorare chiarezza/concisioni]
-
-Mantieni il significato originale, non aggiungere contenuti nuovi. Se il testo è codice, segnalalo.`;
+  addMessage("user", `${t("userMsgReviewWriting")}\n\n"${text.slice(0, 4000)}"`);
+  const systemPrompt = t("promptProofread");
   const messages = [
     { role: "system", content: systemPrompt },
     { role: "user", content: text },
@@ -1211,7 +1194,7 @@ Mantieni il significato originale, non aggiungere contenuti nuovi. Se il testo �
     },
     (err) => {
       streaming.el.remove();
-      addMessage("assistant", "Errore revisione: " + err);
+      addMessage("assistant", t("revisionErrorPrefix") + ": " + err);
     }
   );
 }
@@ -1248,7 +1231,7 @@ async function saveCurrentNote() {
   const code = lastAnalyzedCode || getEditorValue().trim();
   const explanation = lastAssistantReply;
   if (!code || !explanation) {
-    showToast("Analizza prima un codice per poterlo salvare nel cassetto.");
+    showToast(t("noteAnalyzeFirst"));
     return;
   }
 
@@ -1265,13 +1248,13 @@ async function saveCurrentNote() {
       }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Errore salvataggio nota");
+    if (!res.ok) throw new Error(data.error || t("noteErrSave"));
 
     apiFetch(`/notes/${data.note.id}/categorize`, { method: "POST" }).catch(() => {});
     lastAssistantReply = "";
-    showToast("Nota salvata nel cassetto");
+    showToast(t("noteSaved"));
   } catch (err) {
-    showToast("Errore: " + err.message);
+    showToast(t("errorPrefix") + ": " + err.message);
   }
 }
 
@@ -1286,27 +1269,27 @@ async function loadNotes() {
 
   if (!currentToken) {
     listEl.innerHTML =
-      '<div class="notes-empty">Accedi per usare il cassetto delle note.<br/><button id="notes-login-prompt" class="btn btn-primary">Accedi ora</button></div>';
+      `<div class="notes-empty">${escapeHtml(t("notesSignIn"))}<br/><button id="notes-login-prompt" class="btn btn-primary">${escapeHtml(t("notesSignInNow"))}</button></div>`;
     $("notes-login-prompt")?.addEventListener("click", () => {
       showAuth();
     });
     return;
   }
 
-  listEl.innerHTML = '<div class="notes-loading">Caricamento...</div>';
+  listEl.innerHTML = `<div class="notes-loading">${escapeHtml(t("notesLoading"))}</div>`;
 
   try {
     const res = await apiFetch("/notes");
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Errore caricamento");
+    if (!res.ok) throw new Error(data.error || t("notesErrLoad"));
     const notes = data.notes || [];
-    if (subtitle) subtitle.textContent = `${notes.length} note salvate`;
+    if (subtitle) subtitle.textContent = t("notesCount", String(notes.length));
 
     apiFetch("/notes/categorize-pending", { method: "POST" }).catch(() => {});
 
     if (!notes.length) {
       listEl.innerHTML =
-        '<div class="notes-empty">Nessuna nota salvata.<br/>Usa "Salva nel cassetto" dopo un\'analisi.</div>';
+        `<div class="notes-empty">${escapeHtml(t("notesEmpty"))}<br/>${escapeHtml(t("notesEmptyHint"))}</div>`;
       return;
     }
 
@@ -1315,10 +1298,10 @@ async function loadNotes() {
         (n) => `
       <div class="notes-item" data-note-id="${n.id}">
         <div class="notes-item-head">
-          <span class="notes-item-title">${escapeHtml(n.title || "Nota di codice")}</span>
-          ${n.status === "pending" ? '<span class="notes-badge notes-badge-pending">categorizzazione...</span>' : ""}
+          <span class="notes-item-title">${escapeHtml(n.title || t("noteDefaultTitle"))}</span>
+          ${n.status === "pending" ? `<span class="notes-badge notes-badge-pending">${escapeHtml(t("notePending"))}</span>` : ""}
         </div>
-        <div class="notes-item-meta">${escapeHtml(n.language)} · ${new Date(n.created_at).toLocaleDateString("it-IT")}</div>
+        <div class="notes-item-meta">${escapeHtml(n.language)} · ${new Date(n.created_at).toLocaleDateString(t("dateLocale"))}</div>
         ${n.categories && n.categories.length ? `<div class="notes-item-cats">${n.categories.map((c) => `<span class="notes-chip">${escapeHtml(c.name)}</span>`).join("")}</div>` : ""}
       </div>`,
       )
@@ -1328,7 +1311,7 @@ async function loadNotes() {
       el.addEventListener("click", () => openNoteDetail(el.dataset.noteId));
     });
   } catch (err) {
-    listEl.innerHTML = `<div class="notes-empty">Errore: ${escapeHtml(err.message)}</div>`;
+    listEl.innerHTML = `<div class="notes-empty">${escapeHtml(t("errorPrefix"))}: ${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -1339,29 +1322,29 @@ async function openNoteDetail(noteId) {
 
   listEl.style.display = "none";
   detailEl.style.display = "block";
-  detailEl.innerHTML = '<div class="notes-loading">Caricamento nota...</div>';
+  detailEl.innerHTML = `<div class="notes-loading">${escapeHtml(t("noteLoading"))}</div>`;
 
   try {
     const res = await apiFetch(`/notes/${noteId}`);
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Errore caricamento nota");
+    if (!res.ok) throw new Error(data.error || t("noteErrLoad"));
     const n = data.note;
     const sourceHost = n.source_url ? (() => { try { return new URL(n.source_url).hostname; } catch (e) { return ""; } })() : "";
 
     detailEl.innerHTML = `
-      <button id="notes-back" class="btn btn-soft" style="width:auto; padding:6px 14px; font-size:12px; margin-bottom:12px;">← Torna al cassetto</button>
+      <button id="notes-back" class="btn btn-soft" style="width:auto; padding:6px 14px; font-size:12px; margin-bottom:12px;">${escapeHtml(t("noteBack"))}</button>
       <div class="notes-detail-card">
-        <div class="note-title">${escapeHtml(n.title || "Nota di codice")}</div>
-        <div class="note-meta">${escapeHtml(n.language)} · ${new Date(n.created_at).toLocaleDateString("it-IT")}${sourceHost ? ` · da ${escapeHtml(sourceHost)}` : ""}</div>
+        <div class="note-title">${escapeHtml(n.title || t("noteDefaultTitle"))}</div>
+        <div class="note-meta">${escapeHtml(n.language)} · ${new Date(n.created_at).toLocaleDateString(t("dateLocale"))}${sourceHost ? ` · ${escapeHtml(t("noteFrom", sourceHost))}` : ""}</div>
         ${(n.categories || []).length ? `<div style="margin-bottom:10px;">${n.categories.map((c) => `<span class="notes-chip">${escapeHtml(c.name)}</span>`).join("")}</div>` : ""}
-        <div class="notes-label">Codice originale</div>
+        <div class="notes-label">${escapeHtml(t("noteOriginalCode"))}</div>
         <pre class="notes-code">${escapeHtml(n.snippet_code)}</pre>
-        <div class="notes-label">Spiegazione</div>
+        <div class="notes-label">${escapeHtml(t("noteExplanation"))}</div>
         <div class="notes-explain">${escapeHtml(n.explanation).replace(/\n/g, "<br/>")}</div>
-        ${n.related && n.related.length ? `<div class="notes-label">Note correlate</div>${n.related.map((r) => `<div class="notes-related">${escapeHtml(r.title)}</div>`).join("")}` : ""}
+        ${n.related && n.related.length ? `<div class="notes-label">${escapeHtml(t("noteRelated"))}</div>${n.related.map((r) => `<div class="notes-related">${escapeHtml(r.title)}</div>`).join("")}` : ""}
         <div class="note-actions">
-          <button id="notes-open-webapp" class="btn btn-primary">Apri nel cassetto (webapp)</button>
-          <button id="notes-delete" class="btn btn-danger">Elimina</button>
+          <button id="notes-open-webapp" class="btn btn-primary">${escapeHtml(t("noteOpenWebapp"))}</button>
+          <button id="notes-delete" class="btn btn-danger">${escapeHtml(t("noteDelete"))}</button>
         </div>
       </div>`;
 
@@ -1374,7 +1357,7 @@ async function openNoteDetail(noteId) {
       chrome.tabs.create({ url: `${SITE_BASE()}/notes?note=${noteId}` });
     });
     $("notes-delete").addEventListener("click", async () => {
-      if (!confirm("Eliminare questa nota?")) return;
+      if (!confirm(t("noteDeleteConfirm"))) return;
       const del = await apiFetch(`/notes/${noteId}`, { method: "DELETE" });
       if (del.ok) {
         detailEl.style.display = "none";
@@ -1383,7 +1366,7 @@ async function openNoteDetail(noteId) {
       }
     });
   } catch (err) {
-    detailEl.innerHTML = `<div class="notes-empty">Errore: ${escapeHtml(err.message)}</div>`;
+    detailEl.innerHTML = `<div class="notes-empty">${escapeHtml(t("errorPrefix"))}: ${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -1469,7 +1452,7 @@ function populateAccount() {
   const logoutBtn = $("logout-btn");
 
   if (chip) chip.style.display = "inline-flex";
-  if (userEmailEl) userEmailEl.textContent = currentUser?.email || "Ospite";
+  if (userEmailEl) userEmailEl.textContent = currentUser?.email || t("guest");
   if (logoutBtn) logoutBtn.style.display = currentUser ? "inline-flex" : "none";
 
   updateAccountSummary();
@@ -1487,6 +1470,55 @@ function initSettings() {
   };
 
   if (logoutBtn) logoutBtn.onclick = logout;
+}
+
+// ===== Lingua del pannello =====
+
+// Aggiorna tutti i testi: quelli fissi (data-i18n) e quelli generati dal codice.
+function applyLanguage() {
+  document.documentElement.lang = I18n.lang;
+  I18n.apply(document);
+  const label = $("lang-label");
+  if (label) label.textContent = I18n.lang.toUpperCase();
+
+  updateModeHint();
+  renderPlans();
+  populateAccount();
+  if (tourActive) showTourStep();
+
+  const notesSection = $("section-notes");
+  const detailEl = $("notes-detail");
+  if (notesSection?.classList.contains("active") && detailEl?.style.display === "none") {
+    loadNotes();
+  }
+}
+
+async function switchLanguage(lang) {
+  if (!lang || lang === I18n.lang) return;
+  await I18n.setLang(lang);
+  applyLanguage();
+}
+
+async function initLanguage() {
+  await I18n.setLang(await I18n.resolveLang(SITE_BASE()));
+  applyLanguage();
+
+  const toggle = $("lang-toggle");
+  if (toggle) {
+    toggle.onclick = async () => {
+      const next = I18n.lang === "it" ? "en" : "it";
+      // Scelta esplicita: il background aggiorna anche il menu contestuale.
+      await storage.set({ language: next });
+      switchLanguage(next);
+    };
+  }
+
+  // Cambio arrivato dal background (per esempio lingua cambiata nella webapp).
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.resolvedLang) {
+      switchLanguage(I18n.normalize(changes.resolvedLang.newValue));
+    }
+  });
 }
 
 // ===== Main init =====
@@ -1507,6 +1539,7 @@ function enterApp() {
 
 async function init() {
   await initApiBase();
+  await initLanguage();
   await initTheme();
   initAuth();
 

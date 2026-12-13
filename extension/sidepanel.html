@@ -22,32 +22,32 @@
       <!-- Email step -->
       <div id="auth-email-step" class="auth-step">
         <div class="field">
-          <label for="auth-email">Email</label>
-          <input type="email" id="auth-email" class="input" placeholder="nome@esempio.com" autocomplete="email" />
+          <label for="auth-email" data-i18n="authEmailLabel">Email</label>
+          <input type="email" id="auth-email" class="input" placeholder="nome@esempio.com" data-i18n-placeholder="authEmailPlaceholder" autocomplete="email" />
         </div>
         <button id="auth-send-code" class="btn btn-primary btn-block">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Invia codice di accesso
+          <span id="auth-send-code-label" data-i18n="authSendCode">Invia codice di accesso</span>
         </button>
         <div id="auth-cooldown" class="timer-line" style="display:none;"></div>
       </div>
 
       <!-- Code verification step -->
       <div id="auth-code-step" class="auth-step" style="display:none;">
-        <p class="hint">Abbiamo inviato un codice a 6 cifre a <strong id="auth-email-display"></strong></p>
+        <p class="hint"><span data-i18n="authCodeSentTo">Abbiamo inviato un codice a 6 cifre a</span> <strong id="auth-email-display"></strong></p>
         <div class="field">
           <input type="text" id="auth-code" class="input input-code" maxlength="6" placeholder="123456" inputmode="numeric" />
         </div>
         <div class="btn-row">
-          <button id="auth-verify" class="btn btn-primary">Verifica codice</button>
-          <button id="auth-resend" class="btn btn-ghost">Invia di nuovo</button>
+          <button id="auth-verify" class="btn btn-primary" data-i18n="authVerify">Verifica codice</button>
+          <button id="auth-resend" class="btn btn-ghost" data-i18n="authResend">Invia di nuovo</button>
         </div>
         <div id="auth-code-expiry" class="timer-line warn" style="display:none;"></div>
       </div>
 
       <div id="auth-error" class="alert alert-error" style="display:none;"></div>
 
-      <p class="auth-foot">Accedi con lo stesso account della webapp<br/>per salvare note e analisi nel cassetto.</p>
+      <p class="auth-foot"><span data-i18n="authFootLine1">Accedi con lo stesso account della webapp</span><br/><span data-i18n="authFootLine2">per salvare note e analisi nel cassetto.</span></p>
     </div>
   </div>
 
@@ -56,29 +56,29 @@
 
     <!-- LEFT NAV -->
     <div id="left-nav">
-      <button class="nav-item active" data-section="playground" title="Playground">
+      <button class="nav-item active" data-section="playground" title="Playground" data-i18n-title="navPlayground" data-i18n-aria-label="navPlayground" aria-label="Playground">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="16 18 22 12 16 6"/>
           <polyline points="8 6 2 12 8 18"/>
         </svg>
       </button>
-      <button class="nav-item" data-section="notes" title="Cassetto note">
+      <button class="nav-item" data-section="notes" title="Cassetto note" data-i18n-title="navNotes" data-i18n-aria-label="navNotes" aria-label="Cassetto note">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
         </svg>
       </button>
-      <button class="nav-item" data-section="account" title="Account e piani">
+      <button class="nav-item" data-section="account" title="Account e piani" data-i18n-title="navAccount" data-i18n-aria-label="navAccount" aria-label="Account e piani">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
         </svg>
       </button>
       <div class="nav-spacer"></div>
-      <button id="lang-toggle" class="nav-item lang-toggle" title="Lingua / Language" aria-label="Cambia lingua">
+      <button id="lang-toggle" class="nav-item lang-toggle" title="Lingua / Language" aria-label="Cambia lingua" data-i18n-title="langToggleTitle" data-i18n-aria-label="langToggleAria">
         <span id="lang-label">IT</span>
       </button>
-      <button id="theme-toggle" class="nav-item" title="Cambia tema" aria-label="Cambia tema">
+      <button id="theme-toggle" class="nav-item" title="Cambia tema" aria-label="Cambia tema" data-i18n-title="themeToggle" data-i18n-aria-label="themeToggle">
         <svg id="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="5"/>
           <line x1="12" y1="1" x2="12" y2="3"/>
@@ -94,7 +94,7 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       </button>
-      <button id="tour-btn" class="nav-item" title="Rivedi la guida" aria-label="Rivedi la guida">
+      <button id="tour-btn" class="nav-item" title="Rivedi la guida" aria-label="Rivedi la guida" data-i18n-title="tourReplay" data-i18n-aria-label="tourReplay">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
@@ -122,7 +122,7 @@
             <span class="dot"></span>
             <span id="user-email"></span>
           </span>
-          <button id="logout-btn" class="icon-btn" title="Esci" style="display:none;">
+          <button id="logout-btn" class="icon-btn" title="Esci" aria-label="Esci" data-i18n-title="logout" data-i18n-aria-label="logout" style="display:none;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
               <polyline points="16 17 21 12 16 7"/>
@@ -140,19 +140,19 @@
               <polyline points="16 18 22 12 16 6"/>
               <polyline points="8 6 2 12 8 18"/>
             </svg>
-            Playground
+            <span data-i18n="navPlayground">Playground</span>
           </div>
           <div class="toolbar-actions">
-            <select id="mode-select" class="input" style="min-height:32px; padding:4px 8px; font-size:11px; font-weight:700; border-radius:999px; width:auto;" title="Modalità AI">
-              <option value="correction">Correzione</option>
-              <option value="revision">Revisione</option>
-              <option value="creation">Creazione</option>
+            <select id="mode-select" class="input" style="min-height:32px; padding:4px 8px; font-size:11px; font-weight:700; border-radius:999px; width:auto;" title="Modalità AI" data-i18n-title="modeSelectTitle">
+              <option value="correction" data-i18n="modeCorrection">Correzione</option>
+              <option value="revision" data-i18n="modeRevision">Revisione</option>
+              <option value="creation" data-i18n="modeCreation">Creazione</option>
             </select>
-            <button id="copy-note-btn" class="btn btn-soft" title="Copia l'ultima risposta">Copia</button>
-            <button id="save-note-btn" class="btn btn-ghost">Salva nel cassetto</button>
+            <button id="copy-note-btn" class="btn btn-soft" title="Copia l'ultima risposta" data-i18n-title="copyTitle" data-i18n="copy">Copia</button>
+            <button id="save-note-btn" class="btn btn-ghost" data-i18n="saveToDrawer">Salva nel cassetto</button>
             <button id="analyze-btn" class="btn btn-primary">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              Analizza
+              <span data-i18n="analyze">Analizza</span>
             </button>
           </div>
         </div>
@@ -169,14 +169,14 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
-            Chat AI
+            <span data-i18n="chatLabel">Chat AI</span>
           </div>
           <div id="chat-messages"></div>
           <div class="chat-input-row">
-            <input id="chat-input" class="input" placeholder="Chiedi all'AI..." autocomplete="off" />
+            <input id="chat-input" class="input" placeholder="Chiedi all'AI..." data-i18n-placeholder="chatPlaceholder" autocomplete="off" />
             <button id="chat-send" class="btn btn-primary">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              Invia
+              <span data-i18n="chatSend">Invia</span>
             </button>
           </div>
         </div>
@@ -186,8 +186,8 @@
       <div id="section-notes" class="main-section">
         <div class="dash-header">
           <div>
-            <div class="dash-header-title">Il mio Cassetto</div>
-            <div class="dash-header-sub" id="notes-subtitle">Le tue note di apprendimento</div>
+            <div class="dash-header-title" data-i18n="notesTitle">Il mio Cassetto</div>
+            <div class="dash-header-sub" id="notes-subtitle" data-i18n="notesSubtitle">Le tue note di apprendimento</div>
           </div>
         </div>
 
@@ -201,8 +201,8 @@
       <div id="section-account" class="main-section">
         <div class="dash-header">
           <div>
-            <div class="dash-header-title">Il mio account</div>
-            <div class="dash-header-sub" id="account-subtitle">Piano e abbonamento</div>
+            <div class="dash-header-title" data-i18n="accountTitle">Il mio account</div>
+            <div class="dash-header-sub" id="account-subtitle" data-i18n="accountSubtitle">Piano e abbonamento</div>
           </div>
         </div>
 
@@ -214,38 +214,38 @@
         </div>
 
         <div class="card">
-          <h3>Piani di abbonamento</h3>
-          <p class="sub">Scegli il piano adatto al tuo percorso. I piani si gestiscono dalla webapp con pagamenti sicuri.</p>
+          <h3 data-i18n="plansTitle">Piani di abbonamento</h3>
+          <p class="sub" data-i18n="plansSub">Scegli il piano adatto al tuo percorso. I piani si gestiscono dalla webapp con pagamenti sicuri.</p>
           <div id="plans-list"></div>
         </div>
 
         <div class="card">
-          <h3>Risorse webapp</h3>
-          <p class="sub">Analisi approfondite, cronologia completa e impostazioni si aprono nella webapp con lo stesso account.</p>
+          <h3 data-i18n="resourcesTitle">Risorse webapp</h3>
+          <p class="sub" data-i18n="resourcesSub">Analisi approfondite, cronologia completa e impostazioni si aprono nella webapp con lo stesso account.</p>
           <div class="dash-actions">
             <div class="dash-action-card" data-action="notes">
               <div class="icon-wrap">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
               </div>
-              <div><h4>Cassetto note</h4><p>Vista completa e percorsi</p></div>
+              <div><h4 data-i18n="navNotes">Cassetto note</h4><p data-i18n="cardNotesSub">Vista completa e percorsi</p></div>
             </div>
             <div class="dash-action-card" data-action="settings">
               <div class="icon-wrap">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
               </div>
-              <div><h4>Impostazioni webapp</h4><p>Profilo, tema, lingua</p></div>
+              <div><h4 data-i18n="cardSettingsTitle">Impostazioni webapp</h4><p data-i18n="cardSettingsSub">Profilo, tema, lingua</p></div>
             </div>
             <div class="dash-action-card" data-action="webapp">
               <div class="icon-wrap">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               </div>
-              <div><h4>Apri la webapp</h4><p>Analisi approfondite e cronologia</p></div>
+              <div><h4 data-i18n="cardWebappTitle">Apri la webapp</h4><p data-i18n="cardWebappSub">Analisi approfondite e cronologia</p></div>
             </div>
             <div class="dash-action-card" data-action="login">
               <div class="icon-wrap">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
               </div>
-              <div><h4>Accedi</h4><p>Salva note nel cassetto</p></div>
+              <div><h4 data-i18n="cardLoginTitle">Accedi</h4><p data-i18n="cardLoginSub">Salva note nel cassetto</p></div>
             </div>
           </div>
         </div>
@@ -260,22 +260,23 @@
   <!-- Guided tour -->
   <div id="tour-overlay" aria-hidden="true">
     <div id="tour-spotlight"></div>
-    <div id="tour-tooltip" role="dialog" aria-label="Guida">
+    <div id="tour-tooltip" role="dialog" aria-label="Guida" data-i18n-aria-label="tourLabel">
       <div id="tour-dot"></div>
       <div id="tour-body">
         <div id="tour-step-label">1 / 5</div>
         <div id="tour-title"></div>
         <p id="tour-desc"></p>
          <div id="tour-actions">
-           <button id="tour-skip" class="btn">Salta</button>
-           <button id="tour-prev" class="btn btn-ghost">Indietro</button>
-           <button id="tour-next" class="btn btn-primary">Avanti</button>
+           <button id="tour-skip" class="btn" data-i18n="tourSkip">Salta</button>
+           <button id="tour-prev" class="btn btn-ghost" data-i18n="tourPrev">Indietro</button>
+           <button id="tour-next" class="btn btn-primary" data-i18n="tourNext">Avanti</button>
          </div>
       </div>
     </div>
   </div>
 
   <script src="codemirror-bundle.js"></script>
+  <script src="i18n.js"></script>
   <script src="api-client.js"></script>
   <script src="sidepanel.js"></script>
 </body>

@@ -1,11 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Semplycode AI Co-Pilot",
+  "name": "__MSG_extName__",
   "version": "1.0.0",
-  "description": "Seleziona ed evidenzia codice su qualsiasi pagina web e analizzalo con Semplycode AI nel pannello laterale.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "it",
   "permissions": [
     "activeTab",
     "contextMenus",
+    "cookies",
     "sidePanel",
     "storage"
   ],
@@ -28,7 +30,7 @@
     "default_path": "sidepanel.html"
   },
   "action": {
-    "default_title": "Semplycode Co-Pilot"
+    "default_title": "__MSG_actionTitle__"
   },
   "icons": {
     "16": "icon.png",

@@ -71,6 +71,10 @@ export const RELEASES: Release[] = [
           it: 'Link “Contatta il supporto” nelle Impostazioni e sezione Supporto nella guida',
           en: '“Contact support” link in Settings and a Support section in the guide',
         },
+        {
+          it: 'Estensione Chrome in italiano e inglese: pannello, menu del tasto destro e tour seguono la lingua scelta nella webapp o, in mancanza, quella di Chrome; il pulsante IT/EN del pannello la cambia',
+          en: 'Chrome extension in Italian and English: the panel, right-click menu and tour follow the language picked in the web app or, failing that, Chrome’s; the panel’s IT/EN button switches it',
+        },
       ],
       changed: [
         {

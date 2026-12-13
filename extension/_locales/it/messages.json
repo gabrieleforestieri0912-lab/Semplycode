@@ -1,0 +1,569 @@
+{
+  "extName": {
+    "message": "Semplycode AI Co-Pilot"
+  },
+  "extDescription": {
+    "message": "Seleziona ed evidenzia codice su qualsiasi pagina web e analizzalo con Semplycode AI nel pannello laterale."
+  },
+  "actionTitle": {
+    "message": "Semplycode Co-Pilot"
+  },
+  "menuExplain": {
+    "message": "Spiega con Semplycode AI"
+  },
+  "menuExplainCode": {
+    "message": "Spiega il codice con Semplycode"
+  },
+  "floatAnalyze": {
+    "message": "Analizza con Semplycode"
+  },
+  "floatTitle": {
+    "message": "Invia il testo selezionato all'AI"
+  },
+  "floatNotCode": {
+    "message": "Testo non riconosciuto come codice"
+  },
+  "floatOpening": {
+    "message": "Apertura pannello…"
+  },
+  "authEmailLabel": {
+    "message": "Email"
+  },
+  "authEmailPlaceholder": {
+    "message": "nome@esempio.com"
+  },
+  "authSendCode": {
+    "message": "Invia codice di accesso"
+  },
+  "authSending": {
+    "message": "Invio in corso..."
+  },
+  "authCodeSentTo": {
+    "message": "Abbiamo inviato un codice a 6 cifre a"
+  },
+  "authVerify": {
+    "message": "Verifica codice"
+  },
+  "authVerifying": {
+    "message": "Verifica..."
+  },
+  "authResend": {
+    "message": "Invia di nuovo"
+  },
+  "authFootLine1": {
+    "message": "Accedi con lo stesso account della webapp"
+  },
+  "authFootLine2": {
+    "message": "per salvare note e analisi nel cassetto."
+  },
+  "authErrEmail": {
+    "message": "Inserisci una email valida"
+  },
+  "authErrSendStatus": {
+    "message": "Errore $STATUS$ durante l'invio del codice",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "authErr500": {
+    "message": "Errore interno del server (500). Controlla il terminale di 'npm run dev' per il dettaglio dell'errore."
+  },
+  "authErr429": {
+    "message": "Troppi tentativi. Aspetta un minuto prima di riprovare."
+  },
+  "authErrUnknown": {
+    "message": "Errore sconosciuto durante l'invio del codice."
+  },
+  "authErrLocal": {
+    "message": "Impossibile contattare il server locale. Assicurati che 'npm run dev' sia in esecuzione su http://localhost:3000"
+  },
+  "authErrCode": {
+    "message": "Inserisci il codice ricevuto via email"
+  },
+  "authErrInvalidCode": {
+    "message": "Codice non valido o scaduto"
+  },
+  "authErrVerify": {
+    "message": "Errore durante la verifica del codice."
+  },
+  "authCodeExpired": {
+    "message": "Codice scaduto. Richiedine uno nuovo."
+  },
+  "authCodeValidFor": {
+    "message": "Codice valido per $SECONDS$s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "authResendIn": {
+    "message": "Puoi richiedere un nuovo codice tra $SECONDS$s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "authErrResend": {
+    "message": "Errore durante il reinvio. Riprova."
+  },
+  "authErrNetwork": {
+    "message": "Impossibile inviare il codice. Controlla la connessione."
+  },
+  "sessionExpired": {
+    "message": "Sessione scaduta. Accedi di nuovo."
+  },
+  "navPlayground": {
+    "message": "Playground"
+  },
+  "navNotes": {
+    "message": "Cassetto note"
+  },
+  "navAccount": {
+    "message": "Account e piani"
+  },
+  "langToggleTitle": {
+    "message": "Lingua / Language"
+  },
+  "langToggleAria": {
+    "message": "Cambia lingua"
+  },
+  "themeToggle": {
+    "message": "Cambia tema"
+  },
+  "tourReplay": {
+    "message": "Rivedi la guida"
+  },
+  "logout": {
+    "message": "Esci"
+  },
+  "guest": {
+    "message": "Ospite"
+  },
+  "modeSelectTitle": {
+    "message": "Modalità AI"
+  },
+  "modeCorrection": {
+    "message": "Correzione"
+  },
+  "modeRevision": {
+    "message": "Revisione"
+  },
+  "modeCreation": {
+    "message": "Creazione"
+  },
+  "modeHintCorrection": {
+    "message": "Correzione — corregge solo gli errori nel codice."
+  },
+  "modeHintRevision": {
+    "message": "Revisione — ripulisce e ottimizza il codice."
+  },
+  "modeHintCreation": {
+    "message": "Creazione — ti guida passo-passo a costruire progetti in ogni linguaggio."
+  },
+  "copyTitle": {
+    "message": "Copia l'ultima risposta"
+  },
+  "copy": {
+    "message": "Copia"
+  },
+  "copied": {
+    "message": "Copiato"
+  },
+  "saveToDrawer": {
+    "message": "Salva nel cassetto"
+  },
+  "analyze": {
+    "message": "Analizza"
+  },
+  "analyzing": {
+    "message": "Analisi..."
+  },
+  "analysisInProgress": {
+    "message": "Analisi in corso"
+  },
+  "create": {
+    "message": "Crea"
+  },
+  "revise": {
+    "message": "Revisiona"
+  },
+  "chatLabel": {
+    "message": "Chat AI"
+  },
+  "chatPlaceholder": {
+    "message": "Chiedi all'AI..."
+  },
+  "chatSend": {
+    "message": "Invia"
+  },
+  "editorSampleComment": {
+    "message": "Incolla o scrivi il tuo codice qui"
+  },
+  "editorSampleFunction": {
+    "message": "esempio"
+  },
+  "toastSignInToSave": {
+    "message": "Accedi per salvare le note nel cassetto."
+  },
+  "toastNothingToCopy": {
+    "message": "Nessuna risposta da copiare."
+  },
+  "toastCopyFailed": {
+    "message": "Impossibile copiare: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "toastEnterCode": {
+    "message": "Inserisci del codice nell'editor"
+  },
+  "userMsgCreate": {
+    "message": "Crea progetto"
+  },
+  "userMsgRevise": {
+    "message": "Revisiona questo codice"
+  },
+  "userMsgCorrect": {
+    "message": "Correggi questo codice"
+  },
+  "userMsgReviewWriting": {
+    "message": "Rivedi questa scrittura:"
+  },
+  "errorPrefix": {
+    "message": "Errore"
+  },
+  "revisionErrorPrefix": {
+    "message": "Errore revisione"
+  },
+  "errAiStatus": {
+    "message": "Errore $STATUS$ dal server AI",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "errStreaming": {
+    "message": "Errore di streaming"
+  },
+  "promptCorrection": {
+    "message": "Sei un esperto Code Reviewer italiano in modalità CORREZIONE: correggi SOLO gli errori sintattici/logici, senza ottimizzazioni extra. Mostra errori e codice corretto minimo."
+  },
+  "promptRevision": {
+    "message": "Sei un esperto Code Reviewer italiano in modalità REVISIONE: correggi, ripulisci e ottimizza il codice (naming, DRY, performance, leggibilità). Fornisci codice revisionato e best practice."
+  },
+  "promptCreation": {
+    "message": "Sei un tutor italiano in modalità CREAZIONE: guida passo-passo la costruzione del progetto dal nulla. Prerequisiti, struttura cartelle, ogni passo con comandi e snippet in ogni linguaggio, fino a progetto funzionante."
+  },
+  "promptModeLabel": {
+    "message": "Modalità"
+  },
+  "promptCodeContextLabel": {
+    "message": "Codice/contesto"
+  },
+  "promptChatCodeIntro": {
+    "message": "L'utente sta lavorando su questo codice:"
+  },
+  "promptChatAnswer": {
+    "message": "Rispondi in italiano in modo chiaro e utile."
+  },
+  "promptChatNoCode": {
+    "message": "Sei un esperto di programmazione. Rispondi in italiano in modo chiaro e utile."
+  },
+  "promptProofread": {
+    "message": "Sei un correttore di bozze esperto in italiano (e inglese se il testo è in inglese). Correggi ortografia, grammatica, punteggiatura e stile.\nRispondi in italiano con questa struttura Markdown:\n## Testo rivisto\n[versione corretta e fluida, pronta da copiare]\n\n## Correzioni principali\n- [elenco puntato delle modifiche più importanti]\n\n## Suggerimenti di stile\n- [eventuali consigli per migliorare chiarezza/concisioni]\n\nMantieni il significato originale, non aggiungere contenuti nuovi. Se il testo è codice, segnalalo."
+  },
+  "notesTitle": {
+    "message": "Il mio Cassetto"
+  },
+  "notesSubtitle": {
+    "message": "Le tue note di apprendimento"
+  },
+  "notesCount": {
+    "message": "$COUNT$ note salvate",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notesSignIn": {
+    "message": "Accedi per usare il cassetto delle note."
+  },
+  "notesSignInNow": {
+    "message": "Accedi ora"
+  },
+  "notesLoading": {
+    "message": "Caricamento..."
+  },
+  "notesErrLoad": {
+    "message": "Errore caricamento"
+  },
+  "notesEmpty": {
+    "message": "Nessuna nota salvata."
+  },
+  "notesEmptyHint": {
+    "message": "Usa \"Salva nel cassetto\" dopo un'analisi."
+  },
+  "noteDefaultTitle": {
+    "message": "Nota di codice"
+  },
+  "notePending": {
+    "message": "categorizzazione..."
+  },
+  "noteLoading": {
+    "message": "Caricamento nota..."
+  },
+  "noteErrLoad": {
+    "message": "Errore caricamento nota"
+  },
+  "noteBack": {
+    "message": "← Torna al cassetto"
+  },
+  "noteFrom": {
+    "message": "da $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteOriginalCode": {
+    "message": "Codice originale"
+  },
+  "noteExplanation": {
+    "message": "Spiegazione"
+  },
+  "noteRelated": {
+    "message": "Note correlate"
+  },
+  "noteOpenWebapp": {
+    "message": "Apri nel cassetto (webapp)"
+  },
+  "noteDelete": {
+    "message": "Elimina"
+  },
+  "noteDeleteConfirm": {
+    "message": "Eliminare questa nota?"
+  },
+  "noteErrSave": {
+    "message": "Errore salvataggio nota"
+  },
+  "noteAnalyzeFirst": {
+    "message": "Analizza prima un codice per poterlo salvare nel cassetto."
+  },
+  "noteSaved": {
+    "message": "Nota salvata nel cassetto"
+  },
+  "dateLocale": {
+    "message": "it-IT"
+  },
+  "accountTitle": {
+    "message": "Il mio account"
+  },
+  "accountSubtitle": {
+    "message": "Piano e abbonamento"
+  },
+  "accountPlanFree": {
+    "message": "Piano Gratuito"
+  },
+  "accountPlanNamed": {
+    "message": "Piano $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountSignInToSync": {
+    "message": "Accedi per sincronizzare"
+  },
+  "plansTitle": {
+    "message": "Piani di abbonamento"
+  },
+  "plansSub": {
+    "message": "Scegli il piano adatto al tuo percorso. I piani si gestiscono dalla webapp con pagamenti sicuri."
+  },
+  "planPopular": {
+    "message": "Più popolare"
+  },
+  "planCurrent": {
+    "message": "Piano attuale"
+  },
+  "planAlwaysFree": {
+    "message": "Sempre gratis"
+  },
+  "planPerMonth": {
+    "message": "€$PRICE$ /mese",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "planManage": {
+    "message": "Gestisci nella webapp"
+  },
+  "planFreeName": {
+    "message": "Gratis"
+  },
+  "planFreeTokens": {
+    "message": "30"
+  },
+  "planFreeNote": {
+    "message": "crediti/mese ≈ ~6 analisi"
+  },
+  "planFreeF1": {
+    "message": "30 crediti / mese ≈ ~6 analisi"
+  },
+  "planFreeF2": {
+    "message": "Modello standard"
+  },
+  "planFreeF3": {
+    "message": "Editor web + rilevamento lingua"
+  },
+  "planFreeF4": {
+    "message": "Rilevamento errori base + spiegazione"
+  },
+  "planFreeF5": {
+    "message": "Supporto Community"
+  },
+  "planStarterTokens": {
+    "message": "1.500"
+  },
+  "planStarterNote": {
+    "message": "crediti/mese ≈ ~300 analisi"
+  },
+  "planStarterF1": {
+    "message": "1.500 crediti / mese ≈ ~300 analisi"
+  },
+  "planStarterF2": {
+    "message": "Review approfondite (Correzione + Revisione)"
+  },
+  "planStarterF3": {
+    "message": "Upload file (.py, .js, .ts…) + GitHub"
+  },
+  "planStarterF4": {
+    "message": "Export Markdown e link"
+  },
+  "planStarterF5": {
+    "message": "Supporto via Email"
+  },
+  "planProTokens": {
+    "message": "3.000"
+  },
+  "planProNote": {
+    "message": "crediti/mese ≈ ~600 analisi"
+  },
+  "planProF1": {
+    "message": "3.000 crediti / mese ≈ ~600 analisi"
+  },
+  "planProF2": {
+    "message": "Tutti i tipi di analisi"
+  },
+  "planProF3": {
+    "message": "Fino a 5 file + ZIP + GitHub"
+  },
+  "planProF4": {
+    "message": "Modelli avanzati sbloccati"
+  },
+  "planProF5": {
+    "message": "Supporto prioritario"
+  },
+  "planTeamNote": {
+    "message": "lista d'attesa"
+  },
+  "planTeamF1": {
+    "message": "Fatturazione centralizzata su richiesta"
+  },
+  "planTeamF2": {
+    "message": "Fino a 20 file per richiesta"
+  },
+  "planTeamF3": {
+    "message": "Pool crediti condiviso su volumi concordati"
+  },
+  "planTeamF4": {
+    "message": "Tutti i tipi di analisi + modelli avanzati"
+  },
+  "planTeamF5": {
+    "message": "Supporto prioritario condiviso"
+  },
+  "resourcesTitle": {
+    "message": "Risorse webapp"
+  },
+  "resourcesSub": {
+    "message": "Analisi approfondite, cronologia completa e impostazioni si aprono nella webapp con lo stesso account."
+  },
+  "cardNotesSub": {
+    "message": "Vista completa e percorsi"
+  },
+  "cardSettingsTitle": {
+    "message": "Impostazioni webapp"
+  },
+  "cardSettingsSub": {
+    "message": "Profilo, tema, lingua"
+  },
+  "cardWebappTitle": {
+    "message": "Apri la webapp"
+  },
+  "cardWebappSub": {
+    "message": "Analisi approfondite e cronologia"
+  },
+  "cardLoginTitle": {
+    "message": "Accedi"
+  },
+  "cardLoginSub": {
+    "message": "Salva note nel cassetto"
+  },
+  "tourLabel": {
+    "message": "Guida"
+  },
+  "tourSkip": {
+    "message": "Salta"
+  },
+  "tourPrev": {
+    "message": "Indietro"
+  },
+  "tourNext": {
+    "message": "Avanti"
+  },
+  "tourClose": {
+    "message": "Chiudi"
+  },
+  "tour1Title": {
+    "message": "Playground"
+  },
+  "tour1Desc": {
+    "message": "Incolla qui il tuo codice, premi Analizza e ottieni subito spiegazioni, fix e best practice con l'AI."
+  },
+  "tour2Title": {
+    "message": "Cassetto note"
+  },
+  "tour2Desc": {
+    "message": "Salva le spiegazioni utili nel cassetto per rivederle quando vuoi. Accedi per sincronizzarle."
+  },
+  "tour3Title": {
+    "message": "Account e piani"
+  },
+  "tour3Desc": {
+    "message": "Qui trovi il tuo piano attuale, i token rimanenti e tutti i piani di abbonamento. Le azioni si completano nella webapp."
+  },
+  "tour4Title": {
+    "message": "Guida sempre disponibile"
+  },
+  "tour4Desc": {
+    "message": "Questo pulsante fa ripartire la guida in qualsiasi momento. Premi Avanti per concludere."
+  },
+  "tour5Title": {
+    "message": "Tema chiaro/scuro"
+  },
+  "tour5Desc": {
+    "message": "Alterna il tema dell'estensione. La tua scelta viene ricordata al prossimo avvio."
+  }
+}
