@@ -1,376 +1,204 @@
 'use client';
 
 import React from 'react';
-import { Brain, Languages, Zap, FileCode, Upload, Check, Copy, Share2, Bookmark, AlertTriangle } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useLanguage } from "@/context/LanguageContext";
+import { AlertTriangle, Bookmark, Copy, FileCode, Share2 } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+
+// Limiti reali: src/lib/planLimits.ts. Se cambiano là, aggiorna qui.
+const COPY = {
+  it: {
+    title: 'Cosa fa per te',
+    subtitle: 'Trova gli errori, te li spiega e ti lascia il codice pronto da usare.',
+    b1Title: 'Un report che segui riga per riga',
+    b1Text:
+      "Ogni analisi ha tre parti: gli errori con la riga, la spiegazione di causa ed effetto, il codice corretto. Se aggiungi lo stack trace, l'errore viene collegato alle tue righe.",
+    b1File: 'report.md',
+    b1Errors: 'Errori trovati',
+    b1ErrorLine: 'riga 3',
+    b1ErrorText: 'il ciclo legge un elemento oltre la fine dell’array',
+    b1Why: 'Spiegazione',
+    b1WhyText: 'Gli indici vanno da 0 a length - 1: all’ultimo giro il valore è undefined.',
+    b1Fix: 'Codice corretto',
+    b2Title: 'Incolla, trascina o importa',
+    b2Text: 'Funziona con un frammento incollato, con i tuoi file o con un file da GitHub. Il linguaggio viene riconosciuto da solo.',
+    b2Plans: [
+      ['Free', '1 file, fino a 10.000 caratteri'],
+      ['Starter', '3 file e import da GitHub'],
+      ['Pro', '5 file, ZIP, fino a 80.000 caratteri per file'],
+    ],
+    b2Drop: 'Trascina qui i file',
+    b3Title: 'Scegli quanto deve intervenire',
+    b3Text:
+      'Correzione sistema solo gli errori e lascia il resto com’è. Revisione guarda anche nomi, duplicazioni, prestazioni e sicurezza. Creazione scrive codice nuovo dalla tua richiesta.',
+    b3Modes: ['Correzione', 'Revisione', 'Creazione'],
+    b3ModesLabel: 'Modalità',
+    b3Actions: 'Poi copi il codice, lo condividi con un link o lo salvi nel cassetto per ripassarlo.',
+    copy: 'Copia',
+    share: 'Condividi',
+    save: 'Salva',
+  },
+  en: {
+    title: 'What it does for you',
+    subtitle: 'It finds the errors, explains them and leaves you code ready to use.',
+    b1Title: 'A report you can follow line by line',
+    b1Text:
+      'Every analysis has three parts: the errors with their line, the cause-and-effect explanation, the corrected code. Add a stack trace and the error is mapped to your lines.',
+    b1File: 'report.md',
+    b1Errors: 'Errors found',
+    b1ErrorLine: 'line 3',
+    b1ErrorText: 'the loop reads one element past the end of the array',
+    b1Why: 'Explanation',
+    b1WhyText: 'Indexes go from 0 to length - 1: on the last pass the value is undefined.',
+    b1Fix: 'Corrected code',
+    b2Title: 'Paste, drop or import',
+    b2Text: 'It works with a pasted snippet, your own files or a file from GitHub. The language is detected for you.',
+    b2Plans: [
+      ['Free', '1 file, up to 10,000 characters'],
+      ['Starter', '3 files and GitHub import'],
+      ['Pro', '5 files, ZIP, up to 80,000 characters per file'],
+    ],
+    b2Drop: 'Drop your files here',
+    b3Title: 'Choose how much it should change',
+    b3Text:
+      'Correction fixes errors only and leaves the rest as it is. Revision also checks naming, duplication, performance and security. Creation writes new code from your request.',
+    b3Modes: ['Correction', 'Revision', 'Creation'],
+    b3ModesLabel: 'Mode',
+    b3Actions: 'Then copy the code, share it with a link or save it to your drawer to review later.',
+    copy: 'Copy',
+    share: 'Share',
+    save: 'Save',
+  },
+};
+
+const row = 'grid items-center gap-8 border-t border-rule py-12 md:py-16 lg:grid-cols-2 lg:gap-16';
+const h3 = 'mb-3 text-xl font-semibold text-ink sm:text-2xl';
+const body = 'text-[15px] leading-relaxed text-ink-2 sm:text-base';
+const panel = 'overflow-hidden rounded-xl border border-rule bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)]';
 
 const Features = () => {
   const { language } = useLanguage();
-  const t = {
-    it: {
-      badge: "Funzionalità",
-      titleA: "Tutto ciò che ti serve",
-      titleB: "per migliorare il codice",
-      subtitle: "Report in italiano, caricamento multi-file reale e focus a scelta — senza claim non verificabili.",
-      b1Title: "Report strutturato in italiano",
-      b1Lead: "Ogni analisi produce — per il linguaggio rilevato —",
-      b1Errors: "Errori",
-      b1Mid1: "con riga citata quando il codice supera 50 righe,",
-      b1Explanation: "Spiegazione",
-      b1Mid2: "causa-effetto e",
-      b1FixedCode: "Codice corretto",
-      b1End: ". In modalità Correzione solo fix minimi; in Revisione anche DRY, naming e sicurezza.",
-      b1Bullets: [
-        "Riga citata se >50 righe e correlazione con stack trace se fornito",
-        "Spiegazione in italiano semplice, senza gergo",
-        "Snippet corretto copiabile con evidenza diff",
-      ],
-      b1NoteA: "Prompt verificabile in",
-      b1LangBadge: "Italiano",
-      b1ErrorsFound: "Errori Trovati — riga 3",
-      b1ErrorDescA: "Off-by-one:",
-      b1ExplanationTitle: "Spiegazione",
-      b1ExplanationText: "L’indice esce dai limiti dell’array; l’ultima iterazione legge fuori range.",
-      b1FixedCodeTitle: "Codice corretto — diff",
-      b1Caption: "Anteprima report reale — non mock generico",
-      b2DropCta: "Trascina fino a 5 file",
-      b2PerFile: "• 100KB per file",
-      b2MaxFiles: "Max 5 file",
-      b2CaptionA: "Limite reale verificabile in",
-      b2CaptionB: "e widget sotto",
-      b2Title: "Incolla, trascina o importa — fino a 5 file",
-      b2Lead: "Editor CodeMirror, drag-and-drop fino a",
-      b2FiveFiles: "5 file da 100 KB",
-      b2Mid: "(",
-      b2TwentyEnt: "20 su Enterprise",
-      b2End: "), ZIP sbloccato su Pro/Enterprise e import da GitHub su Starter/Pro/Enterprise. Rilevamento linguaggio automatico.",
-      b2Bullets: [
-        "Fino a 5 file (20 su Enterprise) — risolta contraddizione “500 file”",
-        "ZIP consentito solo su Pro/Enterprise (allowZip)",
-        "GitHub consentito da Starter in su (allowGithub)",
-      ],
-      b2NoteA: "Valori reali in",
-      b2NoteB: "e",
-      b3Title: "Focus a scelta e risultato portabile",
-      b3LeadA: "Scegli",
-      b3Correction: "Correzione",
-      b3MidA: ",",
-      b3Revision: "Revisione",
-      b3MidB: "o",
-      b3Creation: "Creazione",
-      b3End: "— in Revisione con sotto-focus Sicurezza/Performance/Stile — e riparti con codice applicabile.",
-      b3Bullets: [
-        "Sicurezza: injection, XSS, secret esposti, auth debole (non CVE generico)",
-        "Performance: loop, query, allocazioni con suggerimenti concreti (non “misurati”)",
-        "Export Markdown/codice, link condivisibile e salvataggio nel Cassetto Leitner",
-      ],
-      b3NoteA: "Focus reali in",
-      b3NoteB: "• Nessuna “collaborazione realtime”",
-      b3AnalysisType: "Tipo di analisi",
-      b3Security: "Sicurezza",
-      b3Performance: "Performance",
-      b3Style: "Stile",
-      b3Copy: "Copia",
-      b3Share: "Condividi",
-      b3Save: "Salva",
-      b3ActionsCaption: "Azioni reali: copia/diff, export, share, Cassetto",
-    },
-    en: {
-      badge: "Features",
-      titleA: "Everything you need",
-      titleB: "to improve your code",
-      subtitle: "Reports in English, real multi-file upload and focus of your choice — no unverified claims.",
-      b1Title: "Structured report in English",
-      b1Lead: "Every analysis produces — for the detected language —",
-      b1Errors: "Errors",
-      b1Mid1: "with quoted line when code exceeds 50 lines,",
-      b1Explanation: "Explanation",
-      b1Mid2: "cause-and-effect, and",
-      b1FixedCode: "Fixed code",
-      b1End: ". In Correction mode only minimal fixes; in Review also DRY, naming and security.",
-      b1Bullets: [
-        "Quoted line if >50 lines and correlation with stack trace if provided",
-        "Explanation in plain English, no jargon",
-        "Copyable fixed snippet with diff highlighting",
-      ],
-      b1NoteA: "Verifiable prompt in",
-      b1LangBadge: "English",
-      b1ErrorsFound: "Errors Found — line 3",
-      b1ErrorDescA: "Off-by-one:",
-      b1ExplanationTitle: "Explanation",
-      b1ExplanationText: "The index goes out of the array bounds; the last iteration reads out of range.",
-      b1FixedCodeTitle: "Fixed code — diff",
-      b1Caption: "Real report preview — not a generic mock",
-      b2DropCta: "Drag up to 5 files",
-      b2PerFile: "• 100KB per file",
-      b2MaxFiles: "Max 5 files",
-      b2CaptionA: "Real limit verifiable in",
-      b2CaptionB: "and widget below",
-      b2Title: "Paste, drag or import — up to 5 files",
-      b2Lead: "CodeMirror editor, drag-and-drop of up to",
-      b2FiveFiles: "5 files of 100 KB",
-      b2Mid: "(",
-      b2TwentyEnt: "20 on Enterprise",
-      b2End: "), ZIP unlocked on Pro/Enterprise and GitHub import on Starter/Pro/Enterprise. Automatic language detection.",
-      b2Bullets: [
-        "Up to 5 files (20 on Enterprise) — fixed “500 files” contradiction",
-        "ZIP allowed only on Pro/Enterprise (allowZip)",
-        "GitHub allowed from Starter up (allowGithub)",
-      ],
-      b2NoteA: "Real values in",
-      b2NoteB: "and",
-      b3Title: "Focus of your choice and portable results",
-      b3LeadA: "Choose",
-      b3Correction: "Correction",
-      b3MidA: ",",
-      b3Revision: "Review",
-      b3MidB: "or",
-      b3Creation: "Creation",
-      b3End: "— in Review with Security/Performance/Style sub-focus — and restart with applicable code.",
-      b3Bullets: [
-        "Security: injection, XSS, exposed secrets, weak auth (not generic CVE)",
-        "Performance: loops, queries, allocations with concrete suggestions (not “measured”)",
-        "Markdown/code export, shareable link and Leitner Drawer saving",
-      ],
-      b3NoteA: "Real focus modes in",
-      b3NoteB: "• No “realtime collaboration”",
-      b3AnalysisType: "Analysis type",
-      b3Security: "Security",
-      b3Performance: "Performance",
-      b3Style: "Style",
-      b3Copy: "Copy",
-      b3Share: "Share",
-      b3Save: "Save",
-      b3ActionsCaption: "Real actions: copy/diff, export, share, Cassetto",
-    },
-  }[language];
+  const t = COPY[language === 'en' ? 'en' : 'it'];
 
   return (
-    <section
-      id="funzionalita"
-      className="relative py-20 md:py-28 lg:py-32 overflow-hidden"
-    >
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(16,185,129,1) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,1) 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
-        }}
-      />
-
-      <div className="container mx-auto relative z-10 max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px]">
-        <div className="text-center mb-12 sm:mb-16">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-6 relative"
-          >
-            <span className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 opacity-15" />
-            <span className="absolute inset-px rounded-full bg-white" />
-            <Brain size={11} className="relative text-emerald-500" />
-            <span className="relative text-emerald-600">{t.badge}</span>
-          </motion.div>
-          <motion.h2
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[clamp(1.75rem,4vw,4rem)] 3xl:text-[4.5rem] font-black tracking-tight text-[#0f172a] mb-4 sm:mb-5"
-          >
-            {t.titleA}{" "}
-            <span className="text-gradient">{t.titleB}</span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-base sm:text-lg md:text-xl text-[#475569] max-w-2xl mx-auto px-2 sm:px-0"
-          >
-            {t.subtitle}
-          </motion.p>
+    <section id="funzionalita" className="scroll-mt-16 bg-raised py-20 md:py-28">
+      <div className="container mx-auto max-w-6xl">
+        <div className="mb-4 max-w-2xl md:mb-8">
+          <h2 className="mb-4 text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+            {t.title}
+          </h2>
+          <p className="text-base leading-relaxed text-ink-2 sm:text-lg">{t.subtitle}</p>
         </div>
 
-        <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
-          {/* BLOCCO 1: Report strutturato - testo a sinistra, UI a destra */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="group relative rounded-3xl border border-[#e2e8f0] bg-white overflow-hidden shadow-sm hover:shadow-xl hover:shadow-emerald-900/10 transition-all"
-          >
-            <div className="grid lg:grid-cols-2">
-              <div className="p-6 sm:p-8 lg:p-10">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style={{ background: 'rgba(16,185,129,0.12)', color: '#10b981', border: '1px solid rgba(16,185,129,0.18)' }}>
-                  <Brain size={22} />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#0f172a] mb-3">{t.b1Title}</h3>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-[#475569] mb-5">
-                  {t.b1Lead} <span className="font-semibold text-[#0f172a]">{t.b1Errors}</span> {t.b1Mid1}{" "}
-                  <span className="font-semibold text-[#0f172a]">{t.b1Explanation}</span> {t.b1Mid2}{" "}
-                  <span className="font-semibold text-[#0f172a]">{t.b1FixedCode}</span>{t.b1End}
+        {/* 1. Report */}
+        <div className={row}>
+          <div>
+            <h3 className={h3}>{t.b1Title}</h3>
+            <p className={body}>{t.b1Text}</p>
+          </div>
+          <div className={panel}>
+            <div className="border-b border-rule bg-raised px-4 py-2.5 font-mono text-xs text-ink-2">{t.b1File}</div>
+            <div className="space-y-4 p-4 text-sm">
+              <div className="border-l-2 border-red-500 pl-3">
+                <p className="mb-1 flex items-center gap-1.5 font-medium text-ink">
+                  <AlertTriangle size={14} strokeWidth={1.75} className="text-red-500" /> {t.b1Errors}
                 </p>
-                <ul className="space-y-2.5">
-                  {t.b1Bullets.map((b) => (
-                    <li key={b} className="flex gap-2.5 text-sm text-[#334155]">
-                      <span className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ background: 'rgba(16,185,129,0.12)', color: '#10b981' }}>
-                        <Check size={11} strokeWidth={3} />
-                      </span>
-                      <span className="leading-snug">{b}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-xs text-[#94a3b8]">{t.b1NoteA} <span className="font-mono">src/lib/analysisPrompts.ts:8</span></p>
+                <p className="text-ink-2">
+                  <span className="mr-1.5 rounded bg-red-500/10 px-1.5 py-0.5 font-mono text-xs text-red-600 dark:text-red-400">
+                    {t.b1ErrorLine}
+                  </span>
+                  {t.b1ErrorText}
+                </p>
               </div>
-
-              {/* UI reale: mini report */}
-              <div className="bg-[#f8fafc] border-t lg:border-t-0 lg:border-l border-[#e2e8f0] p-6 sm:p-8 flex flex-col justify-center">
-                <div className="rounded-2xl border border-[#e2e8f0] bg-white overflow-hidden shadow-sm text-left">
-                  <div className="px-4 py-3 border-b border-[#e2e8f0] flex items-center justify-between">
-                    <span className="text-xs font-mono font-semibold text-[#475569]">report.md</span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold tracking-widest uppercase">{t.b1LangBadge}</span>
-                  </div>
-                  <div className="p-4 space-y-3">
-                    <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2.5">
-                      <p className="text-xs font-bold text-red-700 flex items-center gap-1.5"><AlertTriangle size={12} /> {t.b1ErrorsFound}</p>
-                      <p className="text-xs text-red-600 mt-1 leading-relaxed">{t.b1ErrorDescA} <span className="font-mono">i &lt;= length</span> → <span className="font-mono">undefined.prezzo</span></p>
-                    </div>
-                    <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5">
-                      <p className="text-xs font-bold text-amber-700">{t.b1ExplanationTitle}</p>
-                      <p className="text-xs text-[#475569] mt-1 leading-relaxed">{t.b1ExplanationText}</p>
-                    </div>
-                    <div className="rounded-xl border border-[#e2e8f0] overflow-hidden">
-                      <div className="px-3 py-2 bg-[#0f172a] text-[11px] font-mono flex items-center gap-2 text-slate-400"><span className="w-2 h-2 rounded-full bg-emerald-500" /> {t.b1FixedCodeTitle}</div>
-                      <div className="font-mono text-xs">
-                        <div className="px-3 py-1.5 bg-red-50 text-red-700 border-l-[3px] border-red-400"><span className="text-red-400 mr-2">−</span>for (i = 0; i &lt;= len; i++)</div>
-                        <div className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border-l-[3px] border-emerald-500"><span className="text-emerald-500 mr-2">+</span>for (i = 0; i &lt; len; i++)</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <p className="mt-3 text-center text-xs text-[#94a3b8]">{t.b1Caption}</p>
+              <div className="border-l-2 border-amber-500 pl-3">
+                <p className="mb-1 font-medium text-ink">{t.b1Why}</p>
+                <p className="text-ink-2">{t.b1WhyText}</p>
+              </div>
+              <div>
+                <p className="mb-1.5 font-medium text-ink">{t.b1Fix}</p>
+                <pre className="overflow-hidden rounded-lg bg-[#0f172a] font-mono text-xs leading-[1.7]">
+                  <span className="block border-l-[3px] border-red-400 bg-red-500/10 px-3 py-1 text-red-200">
+                    <span className="mr-2 select-none text-red-400">−</span>for (i = 0; i &lt;= len; i++)
+                  </span>
+                  <span className="block border-l-[3px] border-emerald-400 bg-emerald-500/10 px-3 py-1 text-emerald-200">
+                    <span className="mr-2 select-none text-emerald-400">+</span>for (i = 0; i &lt; len; i++)
+                  </span>
+                </pre>
               </div>
             </div>
-          </motion.div>
+          </div>
+        </div>
 
-          {/* BLOCCO 2: Caricamento reale - UI a sinistra, testo a destra (alternato) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.05 }}
-            className="group relative rounded-3xl border border-[#e2e8f0] bg-white overflow-hidden shadow-sm hover:shadow-xl hover:shadow-violet-900/10 transition-all"
-          >
-            <div className="grid lg:grid-cols-2">
-              {/* UI a sinistra su desktop */}
-              <div className="order-2 lg:order-1 bg-[#0a0c10] p-6 sm:p-8 flex flex-col justify-center relative overflow-hidden">
-                <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.5) 0%, transparent 70%)' }} />
-                <div className="relative rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur p-4">
-                  <div className="flex items-center gap-2 text-white/90 text-xs font-semibold mb-3"><Upload size={14} className="text-violet-400" /> {t.b2DropCta}</div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { name: 'app.ts', lang: 'typescript', ok: true },
-                      { name: 'utils.py', lang: 'python', ok: true },
-                      { name: 'query.sql', lang: 'sql', ok: true },
-                      { name: 'archive.zip', lang: 'ZIP · Pro', ok: false },
-                    ].map((f) => (
-                      <div key={f.name} className={`rounded-xl border px-3 py-2.5 flex items-center gap-2 ${f.ok ? 'bg-white text-[#0f172a] border-[#e2e8f0]' : 'bg-amber-500/10 border-amber-500/30 text-amber-200'}`}>
-                        <FileCode size={16} className={f.ok ? 'text-[#64748b]' : 'text-amber-400'} />
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium truncate leading-none">{f.name}</p>
-                          <p className="text-[10px] opacity-60">{f.lang}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-3 flex items-center justify-between">
-                    <span className="text-[11px] text-white/50">JS, TS, Python, Java, Go, Rust… {t.b2PerFile}</span>
-                    <span className="text-[11px] px-2 py-1 rounded-full bg-white text-[#0f172a] font-bold">{t.b2MaxFiles}</span>
-                  </div>
+        {/* 2. Caricamento */}
+        <div className={row}>
+          <div className="lg:order-2">
+            <h3 className={h3}>{t.b2Title}</h3>
+            <p className={`${body} mb-6`}>{t.b2Text}</p>
+            <dl className="divide-y divide-rule border-y border-rule text-sm">
+              {t.b2Plans.map(([plan, limit]) => (
+                <div key={plan} className="flex gap-4 py-2.5">
+                  <dt className="w-16 shrink-0 font-medium text-ink">{plan}</dt>
+                  <dd className="text-ink-2">{limit}</dd>
                 </div>
-                <p className="mt-3 text-center text-xs text-white/40">{t.b2CaptionA} <span className="font-mono text-white/60">planLimits.ts</span> {t.b2CaptionB}</p>
-              </div>
-
-              <div className="order-1 lg:order-2 p-6 sm:p-8 lg:p-10">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style={{ background: 'rgba(139,92,246,0.12)', color: '#8b5cf6', border: '1px solid rgba(139,92,246,0.18)' }}>
-                  <Upload size={22} />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#0f172a] mb-3">{t.b2Title}</h3>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-[#475569] mb-5">
-                  {t.b2Lead} <span className="font-semibold text-[#0f172a]">{t.b2FiveFiles}</span> {t.b2Mid}<span className="font-semibold text-[#0f172a]">{t.b2TwentyEnt}</span>{t.b2End}
-                </p>
-                <ul className="space-y-2.5">
-                  {t.b2Bullets.map((b) => (
-                    <li key={b} className="flex gap-2.5 text-sm text-[#334155]">
-                      <span className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ background: 'rgba(139,92,246,0.12)', color: '#8b5cf6' }}>
-                        <Check size={11} strokeWidth={3} />
-                      </span>
-                      <span className="leading-snug">{b}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-xs text-[#94a3b8]">{t.b2NoteA} <span className="font-mono">src/lib/planLimits.ts:54</span> {t.b2NoteB} <span className="font-mono">src/app/components/ImportCodeSection.tsx:15</span></p>
-              </div>
+              ))}
+            </dl>
+          </div>
+          <div className={`${panel} lg:order-1`}>
+            <div className="m-4 rounded-lg border border-dashed border-rule-strong px-4 py-6 text-center text-sm text-muted">
+              {t.b2Drop}
             </div>
-          </motion.div>
+            <ul className="divide-y divide-rule border-t border-rule">
+              {[
+                ['app.ts', 'TypeScript'],
+                ['utils.py', 'Python'],
+                ['query.sql', 'SQL'],
+              ].map(([name, lang]) => (
+                <li key={name} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                  <FileCode size={16} strokeWidth={1.5} className="text-muted" />
+                  <span className="font-mono text-ink">{name}</span>
+                  <span className="ml-auto text-xs text-muted">{lang}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
-          {/* BLOCCO 3: Focus e portabilità - testo a sinistra, UI a destra */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="group relative rounded-3xl border border-[#e2e8f0] bg-white overflow-hidden shadow-sm hover:shadow-xl hover:shadow-teal-900/10 transition-all"
-          >
-            <div className="grid lg:grid-cols-2">
-              <div className="p-6 sm:p-8 lg:p-10">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style={{ background: 'rgba(20,184,166,0.12)', color: '#14b8a6', border: '1px solid rgba(20,184,166,0.18)' }}>
-                  <Zap size={22} />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#0f172a] mb-3">{t.b3Title}</h3>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-[#475569] mb-5">
-                  {t.b3LeadA} <span className="font-semibold text-[#0f172a]">{t.b3Correction}</span>{t.b3MidA}{" "}
-                  <span className="font-semibold text-[#0f172a]">{t.b3Revision}</span> {t.b3MidB}{" "}
-                  <span className="font-semibold text-[#0f172a]">{t.b3Creation}</span> {t.b3End}
-                </p>
-                <ul className="space-y-2.5">
-                  {t.b3Bullets.map((b) => (
-                    <li key={b} className="flex gap-2.5 text-sm text-[#334155]">
-                      <span className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ background: 'rgba(20,184,166,0.12)', color: '#14b8a6' }}>
-                        <Check size={11} strokeWidth={3} />
-                      </span>
-                      <span className="leading-snug">{b}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-xs text-[#94a3b8]">{t.b3NoteA} <span className="font-mono">src/lib/analysisPrompts.ts:84</span> {t.b3NoteB}</p>
-              </div>
-
-              <div className="bg-[#f8fafc] border-t lg:border-t-0 lg:border-l border-[#e2e8f0] p-6 sm:p-8 flex flex-col justify-center gap-4">
-                <div className="rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm">
-                  <p className="text-xs font-bold tracking-widest uppercase text-[#64748b] mb-3">{t.b3AnalysisType}</p>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-white">{t.b3Correction}</span>
-                    <span className="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#e2e8f0] text-[#475569]">{t.b3Revision}</span>
-                    <span className="px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#e2e8f0] text-[#475569]">{t.b3Creation}</span>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">{t.b3Security}</span>
-                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">{t.b3Performance}</span>
-                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">{t.b3Style}</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <span className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#0f172a] text-white text-xs font-semibold"><Copy size={13} /> {t.b3Copy}</span>
-                  <span className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#e2e8f0] text-[#0f172a] text-xs font-semibold"><Share2 size={13} /> {t.b3Share}</span>
-                  <span className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#e2e8f0] text-[#0f172a] text-xs font-semibold"><Bookmark size={13} /> {t.b3Save}</span>
-                </div>
-                <p className="text-center text-xs text-[#94a3b8]">{t.b3ActionsCaption}</p>
-              </div>
+        {/* 3. Modalità e azioni */}
+        <div className={row}>
+          <div>
+            <h3 className={h3}>{t.b3Title}</h3>
+            <p className={`${body} mb-4`}>{t.b3Text}</p>
+            <p className={body}>{t.b3Actions}</p>
+          </div>
+          <div className={`${panel} p-4`}>
+            <p className="mb-2 text-xs text-muted">{t.b3ModesLabel}</p>
+            <div className="mb-5 inline-flex rounded-lg border border-rule bg-raised p-1 text-sm">
+              {t.b3Modes.map((m, i) => (
+                <span
+                  key={m}
+                  className={`rounded-md px-3 py-1.5 ${i === 0 ? 'bg-surface font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-ink-2'}`}
+                >
+                  {m}
+                </span>
+              ))}
             </div>
-          </motion.div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                [Copy, t.copy],
+                [Share2, t.share],
+                [Bookmark, t.save],
+              ].map(([Icon, label]) => {
+                const I = Icon as typeof Copy;
+                return (
+                  <span
+                    key={label as string}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rule px-3 text-sm text-ink"
+                  >
+                    <I size={15} strokeWidth={1.5} className="text-muted" /> {label as string}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

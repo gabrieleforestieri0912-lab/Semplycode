@@ -2,330 +2,247 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import {
-  Check,
-  Zap,
-  Crown,
-  Rocket,
-  Building2,
-  Loader2,
-  Sparkles,
-  ArrowRight,
-  Lock,
-  Info,
-} from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { loadStripe } from "@stripe/stripe-js";
 import { useSupabaseSession } from "@/lib/auth";
 import Toast, { useToast } from "./Toast";
 
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
-);
-
-interface PlanStyle {
-  accent: string;
-  glow: string;
-  btnClass: string;
-}
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
 interface PlanPrice {
-  monthly: string;
-  annual: string;
-  annualBilled: string;
+  /** Prezzo al mese con fatturazione mensile, in euro */
+  monthly: number;
+  /** Prezzo al mese con fatturazione annuale, in euro */
+  annual: number;
+  /** Totale fatturato all'anno, in euro */
+  annualBilled: number;
 }
 
 interface Plan {
-  id: string;
+  id: "free" | "starter" | "pro" | "enterprise";
   name: string;
-  price: PlanPrice;
+  /** null = su richiesta (Team, lista d'attesa) */
+  price: PlanPrice | null;
   tagline: string;
   priceId?: string;
   features: string[];
-  icon: React.ReactElement;
-  popular?: boolean;
+  recommended?: boolean;
   isWaitlist?: boolean;
-  waitlistNote?: string;
 }
 
 interface SectionTranslation {
-  titleA: string;
-  titleB: string;
+  title: string;
   subtitle: string;
-  badge: string;
   monthlyToggle: string;
   annualToggle: string;
   annualDiscount: string;
-  monthlySuffix: string;
-  billedMonthlyNote: string;
-  billedAnnuallyNote: string;
+  perMonth: string;
+  billedMonthly: string;
+  billedAnnually: (total: string) => string;
   freeNote: string;
   getStarted: string;
-  popular: string;
+  startFree: string;
+  recommended: string;
   secure: string;
   waitlistCta: string;
   waitlistPrice: string;
   waitlistSub: string;
   creditsTitle: string;
+  creditsText: string;
   checkoutError: string;
-  creditsFootnote: string;
   plans: Plan[];
 }
 
-const PLAN_STYLES: Record<string, PlanStyle> = {
-  free: {
-    accent: "#64748b",
-    glow: "rgba(100,116,139,0.18)",
-    btnClass:
-      "bg-slate-900 hover:bg-slate-800 text-white active:scale-[0.97]",
+// Prezzi allineati a /api/checkout (PLANS) e limiti a src/lib/planLimits.ts.
+const PRICES: Record<"starter" | "pro", PlanPrice> = {
+  starter: { monthly: 4.99, annual: 3.99, annualBilled: 47.88 },
+  pro: { monthly: 7.99, annual: 6.39, annualBilled: 76.68 },
+};
+const FREE: PlanPrice = { monthly: 0, annual: 0, annualBilled: 0 };
+
+const T: Record<"it" | "en", SectionTranslation> = {
+  it: {
+    title: "Prezzi",
+    subtitle: "Paghi in crediti: un'analisi tipica ne usa circa 5. Il piano gratuito non chiede la carta.",
+    monthlyToggle: "Mensile",
+    annualToggle: "Annuale",
+    annualDiscount: "−20%",
+    perMonth: "/mese",
+    billedMonthly: "Fatturato ogni mese",
+    billedAnnually: (total) => `${total} fatturati una volta all'anno`,
+    freeNote: "Per sempre, senza carta",
+    getStarted: "Scegli",
+    startFree: "Inizia gratis",
+    recommended: "Consigliato",
+    secure: "Pagamenti con Stripe. Puoi disdire quando vuoi.",
+    waitlistCta: "Mettiti in lista",
+    waitlistPrice: "Su richiesta",
+    waitlistSub: "Lista d'attesa, nessun addebito",
+    creditsTitle: "Come funzionano i crediti",
+    creditsText:
+      "1 credito vale 1.000 token, circa 4.000 caratteri tra codice e risposta. Un'analisi tipica ne usa circa 5, ma dipende dalla lunghezza. I crediti si azzerano all'inizio di ogni mese.",
+    checkoutError: "Il pagamento non è partito. Riprova tra poco.",
+    plans: [
+      {
+        id: "free",
+        name: "Free",
+        price: FREE,
+        tagline: "Per provare",
+        features: [
+          "30 crediti al mese, circa 6 analisi",
+          "Correzione e Revisione",
+          "1 file per richiesta, fino a 10.000 caratteri",
+          "10 chat salvate e 20 note nel cassetto",
+        ],
+      },
+      {
+        id: "starter",
+        name: "Starter",
+        price: PRICES.starter,
+        tagline: "Per chi programma ogni settimana",
+        priceId: "price_1Rx1kF9ddZe187yvStarterPlan123",
+        features: [
+          "1.500 crediti al mese, circa 300 analisi",
+          "Fino a 3 file per richiesta e import da GitHub",
+          "Esportazione in Markdown e link di condivisione",
+          "50 chat salvate e 100 note",
+          "Supporto via email",
+        ],
+      },
+      {
+        id: "pro",
+        name: "Pro",
+        price: PRICES.pro,
+        tagline: "Per chi lavora su più file",
+        priceId: "price_1Rx1kF9ddZe187yvProPlan123",
+        recommended: true,
+        features: [
+          "3.000 crediti al mese, circa 600 analisi",
+          "Tutte le modalità, compresa Creazione",
+          "Fino a 5 file, ZIP e import da GitHub",
+          "200 chat salvate e 500 note",
+          "Supporto prioritario",
+        ],
+      },
+      {
+        id: "enterprise",
+        name: "Team",
+        price: null,
+        tagline: "Per gruppi e classi",
+        isWaitlist: true,
+        features: [
+          "Più posti con una sola fattura",
+          "Crediti condivisi su volumi concordati",
+          "Fino a 20 file per richiesta",
+          "Tutte le modalità",
+        ],
+      },
+    ],
   },
-  starter: {
-    accent: "#3b82f6",
-    glow: "rgba(59,130,246,0.28)",
-    btnClass:
-      "bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/25 active:scale-[0.97]",
-  },
-  pro: {
-    accent: "#10b981",
-    glow: "rgba(16,185,129,0.35)",
-    btnClass:
-      "bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white shadow-lg shadow-emerald-500/30 active:scale-[0.97]",
-  },
-  enterprise: {
-    accent: "#8b5cf6",
-    glow: "rgba(139,92,246,0.28)",
-    btnClass:
-      "bg-white border border-[#e2e8f0] text-[#0f172a] hover:bg-[#f8fafc] active:scale-[0.97]",
+  en: {
+    title: "Pricing",
+    subtitle: "You pay in credits: a typical analysis uses about 5. The free plan needs no card.",
+    monthlyToggle: "Monthly",
+    annualToggle: "Yearly",
+    annualDiscount: "−20%",
+    perMonth: "/mo",
+    billedMonthly: "Billed every month",
+    billedAnnually: (total) => `${total} billed once a year`,
+    freeNote: "Forever, no card",
+    getStarted: "Choose",
+    startFree: "Start free",
+    recommended: "Recommended",
+    secure: "Payments through Stripe. Cancel any time.",
+    waitlistCta: "Join the waitlist",
+    waitlistPrice: "On request",
+    waitlistSub: "Waitlist, no charge",
+    creditsTitle: "How credits work",
+    creditsText:
+      "1 credit is 1,000 tokens, about 4,000 characters of code and answer. A typical analysis uses about 5, depending on length. Credits reset at the start of each month.",
+    checkoutError: "Payment didn't start. Try again shortly.",
+    plans: [
+      {
+        id: "free",
+        name: "Free",
+        price: FREE,
+        tagline: "To try it out",
+        features: [
+          "30 credits a month, about 6 analyses",
+          "Correction and Revision",
+          "1 file per request, up to 10,000 characters",
+          "10 saved chats and 20 drawer notes",
+        ],
+      },
+      {
+        id: "starter",
+        name: "Starter",
+        price: PRICES.starter,
+        tagline: "For people who code every week",
+        priceId: "price_1Rx1kF9ddZe187yvStarterPlan123",
+        features: [
+          "1,500 credits a month, about 300 analyses",
+          "Up to 3 files per request and GitHub import",
+          "Markdown export and share links",
+          "50 saved chats and 100 notes",
+          "Email support",
+        ],
+      },
+      {
+        id: "pro",
+        name: "Pro",
+        price: PRICES.pro,
+        tagline: "For work across several files",
+        priceId: "price_1Rx1kF9ddZe187yvProPlan123",
+        recommended: true,
+        features: [
+          "3,000 credits a month, about 600 analyses",
+          "Every mode, including Creation",
+          "Up to 5 files, ZIP and GitHub import",
+          "200 saved chats and 500 notes",
+          "Priority support",
+        ],
+      },
+      {
+        id: "enterprise",
+        name: "Team",
+        price: null,
+        tagline: "For groups and classes",
+        isWaitlist: true,
+        features: [
+          "Several seats on one invoice",
+          "Shared credits by agreed volume",
+          "Up to 20 files per request",
+          "Every mode",
+        ],
+      },
+    ],
   },
 };
 
 const Pricing = () => {
   const { language } = useLanguage();
+  const lang = language === "en" ? "en" : "it";
+  const current = T[lang];
   const [loading, setLoading] = useState<string | null>(null);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly");
   const { user: sessionUser } = useSupabaseSession();
   const { toast, showToast } = useToast();
 
-  const t: Record<string, SectionTranslation> = {
-    en: {
-      titleA: "Simple,",
-      titleB: "transparent pricing",
-      subtitle: "Pick the plan that fits your coding journey. Credits are the clear unit — see what 1 credit means below.",
-      badge: "Pricing Plans",
-      monthlyToggle: "Monthly",
-      annualToggle: "Annual",
-      annualDiscount: "Save 20%",
-      monthlySuffix: "/mo",
-      billedMonthlyNote: "Billed monthly",
-      billedAnnuallyNote: "/year billed annually",
-      freeNote: "Free forever, no card needed · ~6 analyses / mo",
-      getStarted: "Get Started",
-      waitlistCta: "Join waitlist",
-      popular: "Most Popular",
-      secure: "Secure payments via Stripe · Cancel anytime",
-      waitlistPrice: "On request",
-      waitlistSub: "Waitlist — no charge now",
-      creditsTitle: "What are credits?",
-      checkoutError: "Checkout failed. Try again.",
-      creditsFootnote: "1 credit = 1,000 tokens ≈ 4,000 characters (src/lib/tokenBudget.ts). Free 30 credits (≈30k tokens), Starter 1,500, Pro 3,000 — ~5 credits per analysis (code + response); actual count varies with length.",
-      plans: [
-        {
-          id: "free",
-          name: "Free",
-          price: {
-            monthly: "0",
-            annual: "0",
-            annualBilled: "0",
-          },
-          tagline: "Start building for free",
-          features: [
-            "30 credits / mo ≈ ~6 analyses*",
-            "Standard model",
-            "Web Editor + auto language detection",
-            "Basic error detection with line + Italian explanation",
-            "1 file per request (100 KB, max 12k chars)",
-            "Community Support",
-          ],
-          icon: <Zap />,
-        },
-        {
-          id: "starter",
-          name: "Starter",
-          price: {
-            monthly: "4.99",
-            annual: "3.99",
-            annualBilled: "47.88",
-          },
-          tagline: "For growing developers",
-          priceId: "price_1Rx1kF9ddZe187yvStarterPlan123",
-          features: [
-            "1,500 credits / mo ≈ ~300 analyses*",
-            "In-depth reviews (Correction + Revision)",
-            "Up to 3 files (100 KB each) + GitHub import",
-            "Export Markdown/code + shareable link",
-            "History: 50 chats + 100 Drawer notes",
-            "Email Support",
-          ],
-          icon: <Rocket />,
-        },
-        {
-          id: "pro",
-          name: "Pro",
-          price: {
-            monthly: "7.99",
-            annual: "6.39",
-            annualBilled: "76.68",
-          },
-          tagline: "For serious developers",
-          priceId: "price_1Rx1kF9ddZe187yvProPlan123",
-          features: [
-            "3,000 credits / mo ≈ ~600 analyses*",
-            "All analysis types + Security/Performance/Style focus",
-            "Up to 5 files + ZIP (100 KB each) + GitHub",
-            "Advanced models enabled",
-            "History: 200 chats + 500 notes, priority queue",
-            "Priority Support",
-          ],
-          icon: <Crown />,
-          popular: true,
-        },
-        {
-          id: "enterprise",
-          name: "Team",
-          price: {
-            monthly: "—",
-            annual: "—",
-            annualBilled: "—",
-          },
-          tagline: "Centralized billing — waitlist",
-          features: [
-            "Multi-seat with centralized billing (on request)",
-            "Up to 20 files per request (100 KB each)",
-            "Shared credit pool by agreed volume",
-            "All analysis types + advanced models",
-            "Shared priority support",
-          ],
-          icon: <Building2 />,
-          isWaitlist: true,
-          waitlistNote: "No price, no SSO/SAML, no white-label — waitlist only.",
-        },
-      ],
-    },
-    it: {
-      titleA: "Prezzi semplici,",
-      titleB: "senza sorprese",
-      subtitle: "Scegli il piano adatto a te. I crediti sono l’unità chiara — sotto trovi cosa vale 1 credito.",
-      badge: "Piani di Prezzo",
-      monthlyToggle: "Mensile",
-      annualToggle: "Annuale",
-      annualDiscount: "Risparmia 20%",
-      monthlySuffix: "/mese",
-      billedMonthlyNote: "Fatturazione mensile",
-      billedAnnuallyNote: "/anno fatturati annualmente",
-      freeNote: "Sempre gratis, nessuna carta richiesta · ~6 analisi / mese",
-      getStarted: "Inizia Ora",
-      waitlistCta: "Iscriviti alla lista d’attesa",
-      popular: "Più Popolare",
-      secure: "Pagamenti sicuri con Stripe · Cancella in qualsiasi momento",
-      waitlistPrice: "Su richiesta",
-      waitlistSub: "Lista d’attesa — nessun addebito ora",
-      creditsTitle: "Cosa sono i crediti?",
-      checkoutError: "Checkout fallito. Riprova.",
-      creditsFootnote: "1 credito = 1.000 token ≈ 4.000 caratteri (src/lib/tokenBudget.ts). Gratis 30 crediti (≈30k token), Starter 1.500, Pro 3.000 — ~5 crediti per analisi (codice + risposta); il numero reale varia con la lunghezza.",
-      plans: [
-        {
-          id: "free",
-          name: "Gratis",
-          price: {
-            monthly: "0",
-            annual: "0",
-            annualBilled: "0",
-          },
-          tagline: "Inizia a costruire gratis",
-          features: [
-            "30 crediti / mese ≈ ~6 analisi*",
-            "Modello standard",
-            "Editor web + rilevamento linguaggio automatico",
-            "Rilevamento errori base con riga + spiegazione italiana",
-            "1 file per richiesta (100 KB, max 12.000 caratteri)",
-            "Supporto Community",
-          ],
-          icon: <Zap />,
-        },
-        {
-          id: "starter",
-          name: "Starter",
-          price: {
-            monthly: "4.99",
-            annual: "3.99",
-            annualBilled: "47.88",
-          },
-          tagline: "Per sviluppatori in crescita",
-          priceId: "price_1Rx1kF9ddZe187yvStarterPlan123",
-          features: [
-            "1.500 crediti / mese ≈ ~300 analisi*",
-            "Review approfondite (Correzione + Revisione)",
-            "Fino a 3 file (100 KB cad.) + import GitHub",
-            "Export Markdown/codice e link condivisibile",
-            "Cronologia: 50 chat + 100 note nel Cassetto",
-            "Supporto via Email",
-          ],
-          icon: <Rocket />,
-        },
-        {
-          id: "pro",
-          name: "Pro",
-          price: {
-            monthly: "7.99",
-            annual: "6.39",
-            annualBilled: "76.68",
-          },
-          tagline: "Per sviluppatori seri",
-          priceId: "price_1Rx1kF9ddZe187yvProPlan123",
-          features: [
-            "3.000 crediti / mese ≈ ~600 analisi*",
-            "Tutti i tipi di analisi + focus Sicurezza/Performance/Stile",
-            "Fino a 5 file + ZIP (100 KB cad.) + GitHub",
-            "Modelli avanzati sbloccati",
-            "Cronologia: 200 chat + 500 note, coda prioritaria",
-            "Supporto prioritario",
-          ],
-          icon: <Crown />,
-          popular: true,
-        },
-        {
-          id: "enterprise",
-          name: "Team",
-          price: {
-            monthly: "—",
-            annual: "—",
-            annualBilled: "—",
-          },
-          tagline: "Fatturazione centralizzata — lista d’attesa",
-          features: [
-            "Posti multipli con fatturazione centralizzata (su richiesta)",
-            "Fino a 20 file per richiesta (100 KB cad.)",
-            "Pool crediti condiviso su volumi concordati",
-            "Tutti i tipi di analisi + modelli avanzati",
-            "Supporto prioritario condiviso",
-          ],
-          icon: <Building2 />,
-          isWaitlist: true,
-          waitlistNote: "Niente prezzo fisso, niente SSO/SAML, niente white-label — solo lista d’attesa.",
-        },
-      ],
-    },
-  };
-
-  const current = t[language] || t.it;
+  const eur = (n: number, decimals = true) =>
+    new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-IE", {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: decimals ? 2 : 0,
+      maximumFractionDigits: 2,
+    }).format(n);
 
   const handleCheckout = async (plan: Plan) => {
     if (plan.isWaitlist) {
       window.location.href = "/feedback?topic=team-waitlist";
       return;
     }
-    if (plan.price.monthly === "0") {
+    if (plan.price?.monthly === 0) {
       window.location.href = "/register";
       return;
     }
@@ -363,328 +280,122 @@ const Pricing = () => {
   };
 
   return (
-    <section
-      id="prezzi"
-      className="relative py-24 md:py-32 overflow-hidden bg-[#f8fafc]"
-    >
-      {/* Background decor */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(16,185,129,1) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,1) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-          }}
-        />
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px]"
-          style={{
-            background:
-              "radial-gradient(ellipse, rgba(16,185,129,0.07) 0%, transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%)",
-          }}
-        />
-      </div>
+    <section id="prezzi" className="scroll-mt-16 bg-raised py-20 md:py-28">
+      <div className="container mx-auto max-w-6xl">
+        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="mb-4 text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+              {current.title}
+            </h2>
+            <p className="text-base leading-relaxed text-ink-2 sm:text-lg">{current.subtitle}</p>
+          </div>
 
-      <div className="container mx-auto relative z-10 max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px]">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-6 relative"
-          >
-            <span className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 opacity-15" />
-            <span className="absolute inset-px rounded-full bg-white" />
-            <Sparkles size={11} className="relative text-emerald-500" />
-            <span className="relative text-emerald-600">{current.badge}</span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl 3xl:text-7xl font-black tracking-tight text-[#0f172a] mb-4 sm:mb-5"
-          >
-            {current.titleA}{" "}
-            <span className="text-gradient">{current.titleB}</span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-sm xs:text-base sm:text-lg md:text-xl 3xl:text-2xl text-[#475569] max-w-2xl 3xl:max-w-3xl mx-auto px-2 sm:px-0"
-          >
-            {current.subtitle}
-          </motion.p>
-
-          {/* Billing Cycle Toggle */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
-            className="flex items-center justify-center mt-8 px-2"
-          >
-            <div className="inline-flex items-center p-1 sm:p-1.5 bg-slate-200/75 border border-slate-300/80 rounded-full shadow-inner relative max-w-full">
+          <div role="group" aria-label={current.title} className="inline-flex shrink-0 self-start rounded-lg border border-rule bg-page p-1 text-sm md:self-auto">
+            {(["monthly", "annual"] as const).map((cycle) => (
               <button
+                key={cycle}
                 type="button"
-                onClick={() => setBillingCycle("monthly")}
-                className={`relative z-10 min-h-[40px] sm:min-h-[44px] flex items-center px-3.5 sm:px-5 py-1.5 sm:py-2 text-xs md:text-sm font-semibold rounded-full transition-colors duration-200 ${billingCycle === "monthly"
-                    ? "text-[#0f172a]"
-                    : "text-[#64748b] hover:text-[#0f172a]"
-                  }`}
+                onClick={() => setBillingCycle(cycle)}
+                aria-pressed={billingCycle === cycle}
+                className={`inline-flex h-9 items-center gap-2 rounded-md px-4 transition-colors ${
+                  billingCycle === cycle
+                    ? "bg-surface font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                    : "text-ink-2 hover:text-ink"
+                }`}
               >
-                {billingCycle === "monthly" && (
-                  <motion.span
-                    layoutId="billingPill"
-                    className="absolute inset-0 bg-white rounded-full shadow-md -z-10"
-                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                  />
-                )}
-                {current.monthlyToggle}
+                {cycle === "monthly" ? current.monthlyToggle : current.annualToggle}
+                {cycle === "annual" && <span className="font-mono text-xs text-brand-ink">{current.annualDiscount}</span>}
               </button>
-
-              <button
-                type="button"
-                onClick={() => setBillingCycle("annual")}
-                className={`relative z-10 min-h-[40px] sm:min-h-[44px] flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 text-xs md:text-sm font-semibold rounded-full transition-colors duration-200 ${billingCycle === "annual"
-                    ? "text-[#0f172a]"
-                    : "text-[#64748b] hover:text-[#0f172a]"
-                  }`}
-              >
-                {billingCycle === "annual" && (
-                  <motion.span
-                    layoutId="billingPill"
-                    className="absolute inset-0 bg-white rounded-full shadow-md -z-10"
-                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                  />
-                )}
-                <span>{current.annualToggle}</span>
-                <span className="px-2 py-0.5 text-[10px] md:text-[11px] font-bold text-emerald-700 bg-emerald-100 rounded-full border border-emerald-200">
-                  {current.annualDiscount}
-                </span>
-              </button>
-            </div>
-          </motion.div>
+            ))}
+          </div>
         </div>
 
-        {/* Plans */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 2xl:gap-8 3xl:gap-10 max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px] mx-auto items-stretch">
-          {current.plans.map((plan, i) => {
-            const style = PLAN_STYLES[plan.id];
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {current.plans.map((plan) => {
             const isLoading = loading === plan.id;
-            const isFree = plan.price.monthly === "0";
-            const isWaitlist = !!plan.isWaitlist;
-            const displayPrice =
-              billingCycle === "annual" ? plan.price.annual : plan.price.monthly;
+            const isFree = plan.price?.monthly === 0;
+            const price = plan.price;
+            const shown = price ? (billingCycle === "annual" ? price.annual : price.monthly) : null;
 
             return (
-              <motion.div
+              <div
                 key={plan.id}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                whileHover={{ y: -10, scale: 1.02 }}
-                className="relative group h-full will-change-transform"
+                className={`flex flex-col rounded-xl border bg-surface p-6 ${
+                  plan.recommended ? "border-brand shadow-[0_0_0_1px_var(--brand)]" : "border-rule"
+                }`}
               >
-                {/* Popular floating badge */}
-                {plan.popular && (
-                  <motion.span
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-bold text-white shadow-lg shadow-emerald-500/40 bg-gradient-to-r from-emerald-500 to-teal-500"
-                  >
-                    <Sparkles size={11} />
-                    {current.popular}
-                  </motion.span>
-                )}
-
-                {/* Gradient border wrapper — hover su tutte le card */}
-                <div
-                  className={`relative h-full rounded-3xl p-px transition-all duration-500 ${plan.popular
-                      ? "bg-gradient-to-b from-emerald-400 via-teal-300 to-emerald-500 shadow-xl shadow-emerald-500/20 group-hover:shadow-2xl group-hover:shadow-emerald-500/25"
-                      : "bg-[#e2e8f0] group-hover:bg-gradient-to-br group-hover:from-emerald-300 group-hover:via-teal-300 group-hover:to-emerald-400 group-hover:shadow-xl group-hover:shadow-black/10"
-                    }`}
-                >
-                  <div className="relative h-full rounded-[calc(1.5rem-1px)] bg-white overflow-hidden flex flex-col border border-transparent group-hover:border-emerald-100 group-hover:shadow-lg transition-all duration-300">
-                    {/* Hover glow */}
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                      style={{
-                        background: `radial-gradient(circle at 50% 0%, ${style.glow.replace("0.2", "0.06").replace("0.28", "0.08").replace("0.35", "0.1").replace("0.18", "0.05")} 0%, transparent 70%)`,
-                      }}
-                    />
-
-                    {/* Card body */}
-                    <div className="relative flex flex-col h-full p-4 xs:p-5 sm:p-6 3xl:p-8 pt-6 sm:pt-7">
-                      {/* Plan name + icon */}
-                      <div className="flex items-center gap-3 mb-5">
-                        <div
-                          className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
-                          style={{
-                            background: `${style.accent}14`,
-                            border: `1px solid ${style.accent}28`,
-                            color: style.accent,
-                            boxShadow: `0 8px 20px -8px ${style.glow}`,
-                          }}
-                        >
-                          {React.cloneElement(
-                            plan.icon as React.ReactElement<{ size?: number }>,
-                            { size: 20 },
-                          )}
-                        </div>
-                        <div>
-                          <p className="text-lg font-extrabold text-[#0f172a] leading-tight">
-                            {plan.name}
-                          </p>
-                          <p className="text-xs mt-0.5 text-[#64748b]">
-                            {plan.tagline}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Price Section */}
-                      <div className="flex flex-col mb-5 min-h-[68px]">
-                        {isWaitlist ? (
-                          <>
-                            <div className="flex items-end gap-2">
-                              <span className="text-2xl sm:text-3xl font-black tracking-tight text-[#0f172a] leading-none">
-                                {current.waitlistPrice}
-                              </span>
-                            </div>
-                            <div className="mt-1.5 text-xs text-[#64748b] min-h-[18px]">
-                              <span>{current.waitlistSub}</span>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="flex items-end gap-1">
-                              <span className="text-xl font-medium text-[#64748b] leading-none mb-1.5">
-                                €
-                              </span>
-                              <motion.span
-                                key={`${plan.id}-${billingCycle}`}
-                                initial={{ opacity: 0, y: -6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="text-3xl xs:text-4xl sm:text-5xl 3xl:text-6xl font-black tracking-tight text-[#0f172a] leading-none"
-                              >
-                                {displayPrice}
-                              </motion.span>
-                              {!isFree && (
-                                <span className="mb-1 text-sm font-medium text-[#64748b]">
-                                  {current.monthlySuffix}
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-1.5 text-xs text-[#64748b] min-h-[18px]">
-                              {isFree ? (
-                                <span>{current.freeNote}</span>
-                              ) : billingCycle === "annual" ? (
-                                <span className="text-emerald-600 font-medium">
-                                  €{plan.price.annualBilled} {current.billedAnnuallyNote}
-                                </span>
-                              ) : (
-                                <span>{current.billedMonthlyNote}</span>
-                              )}
-                            </div>
-                          </>
-                        )}
-                      </div>
-
-                      {/* Separatore prezzo / offerte — richiesto */}
-                      <div className="h-px bg-gradient-to-r from-transparent via-[#e2e8f0] to-transparent mb-6" />
-
-                      {/* Features */}
-                      <ul className="space-y-2.5 grow mb-6">
-                        {plan.features.map((feature, j) => (
-                          <li key={j} className="flex items-start gap-3">
-                            <span
-                              className="mt-0.5 shrink-0 w-5 h-5 rounded-full flex items-center justify-center"
-                              style={{
-                                background: `${style.accent}1a`,
-                                color: style.accent,
-                              }}
-                            >
-                              <Check size={11} strokeWidth={3} />
-                            </span>
-                            <span className="text-xs xs:text-sm leading-snug text-[#475569]">
-                              {feature}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {isWaitlist && plan.waitlistNote && (
-                        <p className="mb-4 text-xs leading-snug text-[#94a3b8] border-t border-[#f1f5f9] pt-3">
-                          {plan.waitlistNote}
-                        </p>
-                      )}
-
-                      {/* CTA */}
-                      <button
-                        onClick={() => handleCheckout(plan)}
-                        disabled={loading !== null}
-                        className={`w-full min-h-[48px] flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-sm 3xl:text-base font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${style.btnClass}`}
-                      >
-                        {isLoading ? (
-                          <Loader2 size={16} className="animate-spin" />
-                        ) : (
-                          <>
-                            {isWaitlist ? current.waitlistCta : current.getStarted}
-                            <ArrowRight
-                              size={14}
-                              className="group-hover:translate-x-0.5 transition-transform"
-                            />
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
+                <div className="mb-5 flex items-baseline justify-between gap-2">
+                  <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
+                  {plan.recommended && <span className="text-xs font-medium text-brand-ink">{current.recommended}</span>}
                 </div>
-              </motion.div>
+                <p className="-mt-4 mb-5 text-sm text-muted">{plan.tagline}</p>
+
+                <div className="mb-6 min-h-[64px]">
+                  {shown === null ? (
+                    <>
+                      <p className="text-2xl font-semibold leading-none text-ink">{current.waitlistPrice}</p>
+                      <p className="mt-2 text-sm text-muted">{current.waitlistSub}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="flex items-baseline gap-1">
+                        <span className="text-4xl font-semibold leading-none tracking-[-0.02em] tabular-nums text-ink">
+                          {eur(shown, !isFree)}
+                        </span>
+                        {!isFree && <span className="text-sm text-muted">{current.perMonth}</span>}
+                      </p>
+                      <p className="mt-2 text-sm text-muted">
+                        {isFree
+                          ? current.freeNote
+                          : billingCycle === "annual"
+                            ? current.billedAnnually(eur(price!.annualBilled))
+                            : current.billedMonthly}
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                <ul className="mb-6 grow space-y-2.5 border-t border-rule pt-5">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5 text-sm leading-snug text-ink-2">
+                      <Check size={16} strokeWidth={1.75} className="mt-px shrink-0 text-brand-ink" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+
+                <button
+                  type="button"
+                  onClick={() => handleCheckout(plan)}
+                  disabled={loading !== null}
+                  className={`inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-medium transition-[opacity,background-color] disabled:cursor-not-allowed disabled:opacity-40 ${
+                    plan.recommended
+                      ? "bg-brand text-on-brand hover:opacity-90"
+                      : "border border-rule-strong bg-surface text-ink hover:bg-raised"
+                  }`}
+                >
+                  {isLoading ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : plan.isWaitlist ? (
+                    current.waitlistCta
+                  ) : isFree ? (
+                    current.startFree
+                  ) : (
+                    `${current.getStarted} ${plan.name}`
+                  )}
+                </button>
+              </div>
             );
           })}
         </div>
 
-        {/* Credits definition - visible */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="max-w-3xl mx-auto mt-10 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 sm:px-5 py-3.5 flex gap-3"
-        >
-          <Info size={16} className="shrink-0 mt-0.5 text-amber-600" />
-          <p className="text-xs sm:text-sm leading-relaxed text-[#475569]">
-            <span className="font-bold text-[#0f172a]">{current.creditsTitle}</span> {current.creditsFootnote}
-          </p>
-        </motion.div>
-
-        {/* Secure note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.5 }}
-          className="text-center mt-6 flex items-center justify-center gap-2 text-sm text-[#64748b]"
-        >
-          <Lock size={13} />
-          {current.secure}
-        </motion.p>
+        <div className="mt-10 grid gap-6 border-t border-rule pt-8 md:grid-cols-[1fr_auto] md:items-start">
+          <div className="max-w-2xl">
+            <h3 className="mb-1.5 text-sm font-medium text-ink">{current.creditsTitle}</h3>
+            <p className="text-sm leading-relaxed text-ink-2">{current.creditsText}</p>
+          </div>
+          <p className="text-sm text-muted">{current.secure}</p>
+        </div>
       </div>
       <Toast toast={toast} />
     </section>

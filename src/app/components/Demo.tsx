@@ -29,8 +29,6 @@ import {
   MessageSquare,
   Loader2,
   Brain,
-  Sparkles,
-  ArrowRight,
   Send,
   Copy,
   Check,
@@ -166,7 +164,7 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
             </li>
           ),
           blockquote: ({ ...props }) => (
-            <blockquote className="my-3 pl-3 border-l-2 border-primary/50 text-gray-400 text-sm italic" {...props} />
+            <blockquote className="my-3 pl-3 border-l-2 border-primary/50 text-gray-400 text-sm" {...props} />
           ),
           strong: ({ ...props }) => (
             <strong className="font-semibold text-emerald-300" {...props} />
@@ -195,7 +193,7 @@ const DemoAIResponse = ({ content, lang }: { content: string; lang: "it" | "en" 
             return (
               <div className="my-4 w-full max-w-full rounded-xl overflow-hidden border border-emerald-800/40 bg-[#010409]">
                 <div className="flex items-center justify-between gap-2 px-3 py-2 bg-emerald-950/60 border-b border-emerald-900/30">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 truncate">
+                  <span className="text-[11px] font-mono text-gray-400 truncate">
                     {codeLang}
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0">
@@ -282,7 +280,7 @@ const DemoMessage = ({ message, lang, isLastAssistant, onRegenerate }: DemoMessa
       >
         {!isUser && (
           <div className="flex items-center justify-between mb-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-primary/80">
+            <p className="text-xs font-medium text-emerald-300/90">
               Semplycode AI
             </p>
           </div>
@@ -434,53 +432,21 @@ function roleLabel(role: User['role']) {
 2. **Validation** — normalize email with \`email.trim().toLowerCase()\` before \`regex.test\`
 3. **Seed** — add sample users before the line 54 loop for a visual test`;
 
-/** Pallini verdi dello spray sul bottone "Prova Chat AI": deterministici, niente random a runtime.
- * Origine sul bordo del bottone (ellisse, % del box) così sono visibili per tutto il volo. */
-interface SprayDot {
-  id: number;
-  /** Origine: % del box bottone rispetto al centro (left/top). */
-  ox: number;
-  oy: number;
-  /** Spostamento verso l'esterno in px. */
-  dx: number;
-  dy: number;
-  size: number;
-  color: string;
-  dur: string;
-  delay: string;
-}
-const SPRAY_COLORS = ["#6ee7b7", "#34d399", "#10b981", "#a7f3d0", "#ffffff", "#2dd4bf"];
-const TRY_CHAT_SPRAY: SprayDot[] = Array.from({ length: 18 }, (_, i) => {
-  const angle = (i / 18) * Math.PI * 2 + (i % 2 === 0 ? 0.12 : -0.09);
-  const dist = 34 + ((i * 37) % 32);
-  return {
-    id: i,
-    ox: Math.round(Math.cos(angle) * 48),
-    oy: Math.round(Math.sin(angle) * 48),
-    dx: Math.round(Math.cos(angle) * dist),
-    dy: Math.round(Math.sin(angle) * dist),
-    size: 4 + ((i * 7) % 5),
-    color: SPRAY_COLORS[i % SPRAY_COLORS.length],
-    dur: `${(1.0 + (i % 5) * 0.13).toFixed(2)}s`,
-    delay: `${((i % 9) * 0.11).toFixed(2)}s`,
-  };
-});
-
 const DemoSection = () => {
   const { user: session } = useSupabaseSession();
   const { language: uiLang } = useLanguage();
   const sampleReport = uiLang === "en" ? DEMO_SAMPLE_REPORT_EN : DEMO_SAMPLE_REPORT;
   const t = {
     it: {
-      title: "Analizzatore Codice Live",
-      subtitle: "Analisi AI in Tempo Reale",
+      title: "Prova senza registrarti",
+      subtitle: "Incolla del codice a sinistra: il report compare a destra",
       analyzing: "Analizzando...",
       newTitle: "Nuova Analisi",
       newLabel: "Nuova",
       clearAll: "Cancella tutto",
       editorPlaceholder: "// Incolla qui il tuo codice per l'analisi immediata...",
-      emptyTitle: "Inizia la tua Analisi",
-      emptyBodyA: "Incolla un frammento di codice per ricevere un report completo dall'",
+      emptyTitle: "Il report comparirà qui",
+      emptyBodyA: "Incolla un frammento di codice nell'editor per ricevere errori, spiegazione e correzione.",
       analyzingStatus: "Analisi del codice in corso…",
       creditsOut: "Crediti esauriti",
       limitGuestMsg: "Hai esaurito le analisi ospite. Crea un account gratuito per 10 analisi al giorno.",
@@ -502,19 +468,19 @@ const DemoSection = () => {
       hintA: "Invio con Enter",
       hintB: "Shift+Enter per andare a capo",
       hintC: "L'AI ha sempre il contesto del codice corrente",
-      tryChat: "Prova Chat AI",
+      tryChat: "Apri la chat completa",
       freeExtra: "\n\nCrea un account gratuito su semplycode per 10 analisi al giorno.",
     },
     en: {
-      title: "Live Code Analyzer",
-      subtitle: "Real-Time AI Analysis",
+      title: "Try it without signing up",
+      subtitle: "Paste code on the left: the report shows up on the right",
       analyzing: "Analyzing...",
       newTitle: "New Analysis",
       newLabel: "New",
       clearAll: "Clear all",
       editorPlaceholder: "// Paste your code here for instant analysis...",
-      emptyTitle: "Start Your Analysis",
-      emptyBodyA: "Paste a code snippet to get a full report from the ",
+      emptyTitle: "Your report will show up here",
+      emptyBodyA: "Paste a code snippet into the editor to get the errors, an explanation and the fix.",
       analyzingStatus: "Analyzing code…",
       creditsOut: "Credits exhausted",
       limitGuestMsg: "You've used all guest analyses. Create a free account for 10 analyses a day.",
@@ -536,7 +502,7 @@ const DemoSection = () => {
       hintA: "Enter to send",
       hintB: "Shift+Enter for a new line",
       hintC: "The AI always has the current code context",
-      tryChat: "Try Chat AI",
+      tryChat: "Open the full chat",
       freeExtra: "\n\nCreate a free semplycode account for 10 analyses a day.",
     },
   }[uiLang];
@@ -1233,15 +1199,14 @@ const DemoSection = () => {
 
   return (
     <>
-      <section className="w-full max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px] mx-auto p-3 sm:p-5 md:p-6 3xl:p-8 bg-white rounded-2xl sm:rounded-3xl border border-[#e2e8f0] shadow-2xl my-8 sm:my-12 relative overflow-hidden">
+      <section className="w-full max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px] mx-auto p-3 sm:p-5 md:p-6 3xl:p-8 bg-surface rounded-2xl border border-rule shadow-[0_8px_24px_rgba(0,0,0,0.06)] my-8 sm:my-12 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3 sm:gap-4 px-1 sm:px-2">
         <div className="flex items-center gap-3">
           <div>
-            <h2 className="text-base sm:text-lg md:text-xl font-bold text-[#0f172a]">
+            <h2 className="text-base sm:text-lg md:text-xl font-semibold text-ink">
               {t.title}
             </h2>
-            <p className="text-xs text-[#64748b] font-mono flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+            <p className="text-sm text-muted">
               {t.subtitle}
             </p>
           </div>
@@ -1249,9 +1214,9 @@ const DemoSection = () => {
 
         <div className="flex items-center gap-2 flex-wrap">
           {isLoading && (
-            <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-full px-3.5 py-1.5">
-              <Loader2 className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
-              <span className="text-xs font-medium text-emerald-600">
+            <div className="flex items-center gap-2 rounded-lg border border-rule px-3 py-1.5">
+              <Loader2 className="w-3.5 h-3.5 text-brand-ink animate-spin" />
+              <span className="text-xs text-ink-2">
                 {t.analyzing}
               </span>
             </div>
@@ -1261,7 +1226,7 @@ const DemoSection = () => {
             <>
               <button
                 onClick={handleNewAnalysis}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 hover:bg-emerald-100 transition-colors text-xs font-medium"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-lg border border-rule-strong text-ink hover:bg-raised transition-colors text-xs font-medium"
                 title={t.newTitle}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -1275,7 +1240,7 @@ const DemoSection = () => {
                   setUploadedFiles([]);
                   setLimitCTA(null);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition-colors text-xs font-medium"
+                className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-rule-strong text-ink-2 hover:text-red-600 hover:bg-raised transition-colors text-xs font-medium"
                 title={t.clearAll}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1286,11 +1251,11 @@ const DemoSection = () => {
       </div>
 
       <motion.div layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 min-h-[380px] xs:min-h-[440px] lg:min-h-[580px] 2xl:min-h-[660px] 3xl:min-h-[720px]">
-        <motion.div layout transition={{ type: "spring", stiffness: 260, damping: 28 }} className={`flex flex-col min-h-[300px] lg:min-h-0 bg-[#f8fafc] backdrop-blur-md border border-[#e2e8f0] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm transition-all duration-300 hover:border-emerald-300 ${!hasInteracted && !code.trim() ? "lg:col-span-2 max-w-2xl w-full mx-auto" : ""}`}>
-          <div className="flex items-center gap-2.5 px-4 sm:px-6 py-3 sm:py-4 bg-white border-b border-[#e2e8f0]">
-            <Code2 className="text-primary w-4 h-4" />
+        <motion.div layout transition={{ type: "spring", stiffness: 260, damping: 28 }} className={`flex flex-col min-h-[300px] lg:min-h-0 bg-raised border border-rule rounded-xl overflow-hidden ${!hasInteracted && !code.trim() ? "lg:col-span-2 max-w-2xl w-full mx-auto" : ""}`}>
+          <div className="flex items-center gap-2.5 px-4 sm:px-5 py-3 bg-surface border-b border-rule">
+            <Code2 className="text-muted w-4 h-4" strokeWidth={1.5} />
             {detectedLang ? (
-              <span className="text-[11px] font-bold text-[#64748b] font-mono uppercase tracking-widest">
+              <span className="text-xs text-ink-2 font-mono">
                 {detectedLang === "unrecognized" ? "code" : detectedLang}
               </span>
             ) : null}
@@ -1359,10 +1324,10 @@ const DemoSection = () => {
           </div>
         </motion.div>
 
-        <div className="flex flex-col bg-[#f8fafc] backdrop-blur-md border border-[#e2e8f0] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm relative min-h-[300px] lg:min-h-0">
-          <div className="flex items-center gap-2.5 px-4 sm:px-6 py-3 sm:py-4 bg-white border-b border-[#e2e8f0]">
-            <MessageSquare className="text-emerald-600 w-4 h-4" />
-            <span className="text-[11px] font-bold text-[#64748b] font-mono tracking-widest uppercase">
+        <div className="flex flex-col bg-raised border border-rule rounded-xl overflow-hidden relative min-h-[300px] lg:min-h-0">
+          <div className="flex items-center gap-2.5 px-4 sm:px-5 py-3 bg-surface border-b border-rule">
+            <MessageSquare className="text-muted w-4 h-4" strokeWidth={1.5} />
+            <span className="text-xs text-ink-2">
               Report
             </span>
           </div>
@@ -1375,16 +1340,12 @@ const DemoSection = () => {
           >
             {messages.length === 0 && !isLoading && (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-5">
-                <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center border border-emerald-200 shadow-inner">
-                  <Sparkles className="w-8 h-8 text-emerald-400" />
-                </div>
                 <div className="space-y-2">
-                  <p className="text-lg font-bold text-[#e2e8f0]">
+                  <p className="text-lg font-medium text-slate-200">
                     {t.emptyTitle}
                   </p>
-                  <p className="text-sm text-[#94a3b8] max-w-70 leading-relaxed mx-auto">
+                  <p className="text-sm text-slate-400 max-w-70 leading-relaxed mx-auto">
                     {t.emptyBodyA}
-                    <span className="text-primary font-bold">AI Engine</span>.
                   </p>
                 </div>
               </div>
@@ -1439,7 +1400,7 @@ const DemoSection = () => {
                 {limitCTA && !isLoading && (
                   <div className="flex justify-start">
                     <div className="flex-1 min-w-0 rounded-2xl bg-[#061014]/90 border border-amber-500/30 px-5 py-4">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-2">
+                      <p className="text-xs font-medium text-amber-300 mb-2">
                         {t.creditsOut}
                       </p>
                       <p className="text-sm text-gray-300 leading-relaxed mb-4">
@@ -1728,33 +1689,9 @@ const DemoSection = () => {
       <div className="flex justify-center mt-6 sm:mt-8">
         <Link
           href="/chat"
-          className="group relative inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] transition-all overflow-visible"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-raised transition-colors"
         >
           {t.tryChat}
-          <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
-          {/* Spray di pallini verdi su hover: diffusione continua finché il mouse resta sopra */}
-          <span aria-hidden className="pointer-events-none absolute inset-0">
-            {TRY_CHAT_SPRAY.map((dot) => (
-              <span
-                key={dot.id}
-                className="spray-dot absolute rounded-full"
-                style={
-                  {
-                    left: `calc(50% + ${dot.ox}%)`,
-                    top: `calc(50% + ${dot.oy}%)`,
-                    width: dot.size,
-                    height: dot.size,
-                    background: dot.color,
-                    boxShadow: `0 0 10px 2px ${dot.color}`,
-                    "--dx": `${dot.dx}px`,
-                    "--dy": `${dot.dy}px`,
-                    "--spray-dur": dot.dur,
-                    "--spray-delay": dot.delay,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
-          </span>
         </Link>
       </div>
     </>

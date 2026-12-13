@@ -4,6 +4,23 @@ Tutte le modifiche rilevanti di Semplycode. Il formato segue [Keep a Changelog](
 
 Le versioni fino alla 0.9.0 sono state ricostruite a posteriori dalla cronologia git, raggruppando i commit per data e tema. La stessa cronologia, in italiano e inglese, è visibile su [/changelog](https://semplycode.vercel.app/changelog); la fonte è `src/lib/docs/changelog.ts`.
 
+## [Non rilasciato]
+
+Home rinnovata, tema chiaro di default
+
+### Modificato
+
+- Barra di navigazione fissa in alto, senza animazioni
+- Sezioni della home riscritte: testi concreti, niente sfumature, bagliori o etichette in maiuscolo, contrasto leggibile sia in chiaro sia in scuro
+- Lo sfondo della hero mostra file di codice completi in otto linguaggi, ai lati del titolo, invece di frammenti fluttuanti
+- Uno dei file ha un bug segnalato come in un editor, con la spiegazione sotto la riga
+
+### Corretto
+
+- La home si apre sempre in tema chiaro, a meno che tu non abbia scelto lo scuro nelle impostazioni: prima, dopo aver usato la chat, restava scura
+- Prezzi, FAQ e sezioni della home riportano i limiti reali dei piani (ospiti: circa 6 analisi al giorno, non 3; file e ZIP per piano)
+- Il menu account non mostra più il badge Pro a chi non ha il piano Pro
+
 ## [0.10.2] - 2026-12-13
 
 Reset password funzionante

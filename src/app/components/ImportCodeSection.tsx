@@ -3,7 +3,6 @@
 import React, { useState, useCallback, DragEvent, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, FileText, X, Play, AlertTriangle, Check, Copy } from "lucide-react";
-import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import Toast, { useToast } from "./Toast";
 
@@ -95,103 +94,101 @@ export default function ImportCodeSection() {
   const { language } = useLanguage();
   const t = {
     it: {
-      badge: "PROVA CON I TUOI FILE",
-      title: "Analizza i tuoi file di codice",
-      subtitle: "Guarda prima un risultato reale già calcolato — poi, se vuoi, carica i tuoi file senza obbligo.",
-      examplesTitle: "Esempi già analizzati — senza chiamare l’AI",
-      examplesSub: "Risultato pre-calcolato, statico. La dropzone resta sotto per il tuo codice.",
+      title: "Prova con un esempio o con i tuoi file",
+      subtitle: "Scegli un esempio già analizzato per vedere com'è un report, oppure carica i tuoi file e aprili nella chat.",
+      examplesTitle: "Esempi",
       labels: {
-        "off-by-one": "Off-by-one JS",
+        "off-by-one": "Indice fuori dall'array",
         "sql-injection": "SQL injection",
-        "py-efficiency": "Loop inefficiente",
+        "py-efficiency": "Lista inutile",
       } as Record<ExampleId, string>,
       reports: {
         "off-by-one": {
-          errorTitle: "Off-by-one — riga 3",
-          errorDesc: "i <= carrello.length legge carrello[carrello.length] → undefined",
-          explanation: "L’ultima iterazione esce dai limiti dell’array; undefined.prezzo lancia TypeError e il totale diventa NaN.",
-          note: "Fix minimo, struttura invariata.",
+          errorTitle: "riga 3",
+          errorDesc: "i <= carrello.length legge carrello[carrello.length], che è undefined",
+          explanation: "L'ultimo giro del ciclo esce dall'array: undefined.prezzo genera un TypeError e il totale non viene calcolato.",
+          note: "Correzione minima, la struttura resta uguale.",
         },
         "sql-injection": {
-          errorTitle: "Injection — riga 2",
-          errorDesc: "Interpolazione f-string nella query → SQL injection",
-          explanation: "Un valore con apice chiude la stringa SQL e inietta comandi. Usa parametri ? / placeholder.",
-          note: "Sicurezza: query parametrizzata.",
+          errorTitle: "riga 2",
+          errorDesc: "I valori sono inseriti nella query con una f-string: è una SQL injection",
+          explanation: "Un nome che contiene un apice chiude la stringa SQL e permette di aggiungere comandi. Passa i valori come parametri.",
+          note: "La query diventa parametrizzata.",
         },
         "py-efficiency": {
-          errorTitle: "Stile / Performance — riga 3",
-          errorDesc: "Loop + append poi sum: allocazione intermedia inutile",
-          explanation: "Si crea una lista temporanea solo per sommarla. Una generator expression evita l’allocazione.",
-          note: "Niente lista intermedia, O(1) memoria extra.",
+          errorTitle: "riga 3",
+          errorDesc: "Il ciclo riempie una lista solo per sommarla subito dopo",
+          explanation: "La lista temporanea occupa memoria senza motivo. Un'espressione generatrice fa la stessa somma senza crearla.",
+          note: "Nessuna lista intermedia.",
         },
       } as Record<ExampleId, { errorTitle: string; errorDesc: string; explanation: string; note: string }>,
-      tryInChat: "Prova questo codice in Chat AI",
+      errorsTitle: "Errore",
+      tryInChat: "Apri questo esempio nella chat",
       explanationTitle: "Spiegazione",
-      fixTitle: "Fix proposto — diff",
-      staticNoteSuffix: "— esempio statico, nessuna chiamata AI.",
+      fixTitle: "Correzione",
+      staticNoteSuffix: "Esempio già calcolato: non consuma crediti.",
       orUpload: "oppure carica i tuoi file",
-      dropTitle: "Trascina i file qui",
+      dropTitle: "Trascina qui i file",
       dropOr: "oppure",
-      chooseFiles: "Scegli file dal computer",
-      limitsLine: "Max 5 file (20 su Enterprise) • 100KB per file • JS, TS, Python, Java, Go, Rust...",
+      chooseFiles: "Scegli dal computer",
+      limitsLine: "Fino a 5 file da 100 KB: JS, TS, Python, Java, Go, Rust, PHP, SQL e altri",
       uploadedFiles: "File caricati",
       removeAll: "Rimuovi tutti",
       analyzeA: "Analizza",
-      analyzeB: "con AI",
-      realLimits: "Limiti reali: max 5 file (20 su Enterprise) • 100KB per file • ZIP su Pro/Enterprise • GitHub da Starter",
-      redirectNote: "Verrai reindirizzato a Chat AI. L'AI analizzerà tutti i file e mostrerà i risultati.",
+      analyzeB: "nella chat",
+      realLimits: "Quanti file vengono analizzati dipende dal piano: 1 su Free, 3 su Starter, 5 su Pro.",
+      redirectNote: "Si apre la chat con i file caricati.",
       fileTooBigA: "Il file ",
-      fileTooBigB: " è troppo grande (max 100KB)",
+      fileTooBigB: " è troppo grande (max 100 KB)",
       unsupportedFormat: "Formato non supportato: ",
     },
     en: {
-      badge: "TRY WITH YOUR FILES",
-      title: "Analyze your code files",
-      subtitle: "First see a real pre-computed result — then, if you want, upload your files with no obligation.",
-      examplesTitle: "Pre-analyzed examples — without calling the AI",
-      examplesSub: "Pre-computed, static result. The dropzone below stays for your code.",
+      title: "Try an example or your own files",
+      subtitle: "Pick an example that's already been analyzed to see what a report looks like, or upload your files and open them in the chat.",
+      examplesTitle: "Examples",
       labels: {
-        "off-by-one": "Off-by-one JS",
+        "off-by-one": "Index out of the array",
         "sql-injection": "SQL injection",
-        "py-efficiency": "Inefficient loop",
+        "py-efficiency": "Needless list",
       } as Record<ExampleId, string>,
       reports: {
         "off-by-one": {
-          errorTitle: "Off-by-one — line 3",
-          errorDesc: "i <= carrello.length reads carrello[carrello.length] → undefined",
-          explanation: "The last iteration goes out of the array bounds; undefined.prezzo throws TypeError and the total becomes NaN.",
+          errorTitle: "line 3",
+          errorDesc: "i <= carrello.length reads carrello[carrello.length], which is undefined",
+          explanation: "The last pass of the loop goes past the array: undefined.prezzo throws a TypeError and the total is never computed.",
           note: "Minimal fix, structure unchanged.",
         },
         "sql-injection": {
-          errorTitle: "Injection — line 2",
-          errorDesc: "f-string interpolation in the query → SQL injection",
-          explanation: "A value with a quote closes the SQL string and injects commands. Use ? parameters / placeholders.",
-          note: "Security: parameterized query.",
+          errorTitle: "line 2",
+          errorDesc: "Values are put into the query with an f-string: that's SQL injection",
+          explanation: "A name containing a quote closes the SQL string and lets someone add commands. Pass the values as parameters.",
+          note: "The query becomes parameterized.",
         },
         "py-efficiency": {
-          errorTitle: "Style / Performance — line 3",
-          errorDesc: "Loop + append then sum: useless intermediate allocation",
-          explanation: "A temporary list is created just to sum it. A generator expression avoids the allocation.",
-          note: "No intermediate list, O(1) extra memory.",
+          errorTitle: "line 3",
+          errorDesc: "The loop fills a list only to sum it right after",
+          explanation: "The temporary list uses memory for nothing. A generator expression computes the same sum without creating it.",
+          note: "No intermediate list.",
         },
       } as Record<ExampleId, { errorTitle: string; errorDesc: string; explanation: string; note: string }>,
-      tryInChat: "Try this code in Chat AI",
+      errorsTitle: "Error",
+      tryInChat: "Open this example in the chat",
       explanationTitle: "Explanation",
-      fixTitle: "Proposed fix — diff",
-      staticNoteSuffix: "— static example, no AI call.",
+      fixTitle: "Fix",
+      staticNoteSuffix: "Pre-computed example: uses no credits.",
       orUpload: "or upload your files",
-      dropTitle: "Drag files here",
+      dropTitle: "Drop your files here",
       dropOr: "or",
-      chooseFiles: "Choose files from your computer",
-      limitsLine: "Max 5 files (20 on Enterprise) • 100KB per file • JS, TS, Python, Java, Go, Rust...",
+      chooseFiles: "Choose from your computer",
+      limitsLine: "Up to 5 files of 100 KB: JS, TS, Python, Java, Go, Rust, PHP, SQL and more",
       uploadedFiles: "Uploaded files",
       removeAll: "Remove all",
       analyzeA: "Analyze",
-      analyzeB: "with AI",
-      realLimits: "Real limits: max 5 files (20 on Enterprise) • 100KB per file • ZIP on Pro/Enterprise • GitHub from Starter",
-      redirectNote: "You'll be redirected to Chat AI. The AI will analyze all files and show the results.",
+      analyzeB: "in the chat",
+      realLimits: "How many files get analyzed depends on your plan: 1 on Free, 3 on Starter, 5 on Pro.",
+      redirectNote: "The chat opens with your files loaded.",
       fileTooBigA: "File ",
-      fileTooBigB: " is too large (max 100KB)",
+      fileTooBigB: " is too large (max 100 KB)",
       unsupportedFormat: "Unsupported format: ",
     },
   }[language];
@@ -307,41 +304,30 @@ export default function ImportCodeSection() {
   };
 
   return (
-    <motion.section
-      id="importa-file"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.5 }}
-      className="w-full py-16 sm:py-24 md:py-28 bg-[#f8fafc] relative overflow-hidden"
-    >
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full" style={{ background: "radial-gradient(circle, rgba(16,185,129,0.05) 0%, transparent 70%)" }} />
-      </div>
-        <div className="container mx-auto max-w-5xl 2xl:max-w-6xl 3xl:max-w-7xl 4xl:max-w-[1600px]">
-          <div className="text-center mb-10 sm:mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-xs sm:text-sm font-semibold mb-4">
-              {t.badge}
-            </div>
-            <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl 3xl:text-6xl font-bold tracking-tight text-[#0f172a] mb-4">
-              {t.title}
-            </h2>
-            <p className="text-sm xs:text-base sm:text-lg 3xl:text-xl text-[#475569] max-w-2xl 3xl:max-w-3xl mx-auto px-2 sm:px-0">{t.subtitle}</p>
-          </div>
+    <section id="importa-file" className="scroll-mt-16 bg-page py-20 md:py-28">
+      <div className="container mx-auto max-w-6xl">
+        <div className="mb-10 max-w-2xl md:mb-12">
+          <h2 className="mb-4 text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+            {t.title}
+          </h2>
+          <p className="text-base leading-relaxed text-ink-2 sm:text-lg">{t.subtitle}</p>
+        </div>
 
-        {/* Selettore esempi pre-calcolati - sopra la dropzone */}
-        <div className="mb-8 rounded-3xl border border-[#e2e8f0] bg-white shadow-sm overflow-hidden">
-          <div className="px-4 sm:px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold tracking-widest uppercase text-emerald-700">{t.examplesTitle}</p>
-              <p className="text-xs text-[#64748b] mt-1">{t.examplesSub}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
+        {/* Esempi già analizzati */}
+        <div className="overflow-hidden rounded-2xl border border-rule bg-surface">
+          <div className="flex flex-col gap-3 border-b border-rule bg-raised px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <p className="text-sm font-medium text-ink">{t.examplesTitle}</p>
+            <div className="inline-flex flex-wrap gap-1 rounded-lg border border-rule bg-page p-1" role="group">
               {PRECOMPUTED_EXAMPLES.map((ex) => (
                 <button
                   key={ex.id}
+                  type="button"
                   onClick={() => setSelected(ex.id)}
-                  className={`px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all ${selected === ex.id ? 'bg-[#0f172a] text-white border-[#0f172a]' : 'bg-white text-[#475569] border-[#e2e8f0] hover:border-emerald-300 hover:text-[#0f172a]'}`}
+                  className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                    selected === ex.id
+                      ? "bg-surface font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                      : "text-ink-2 hover:text-ink"
+                  }`}
                   aria-pressed={selected === ex.id}
                 >
                   {t.labels[ex.id]}
@@ -350,159 +336,175 @@ export default function ImportCodeSection() {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-0">
-            {/* Codice */}
-            <div className="bg-[#0f172a] p-4 sm:p-5 order-1">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono font-semibold text-slate-300">{activeExample.fileName}</span>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/10 font-bold tracking-widest uppercase">{activeExample.language}</span>
+          <div className="grid lg:grid-cols-2">
+            {/* Codice: scuro in entrambi i temi, come nella chat */}
+            <div className="bg-[#0f172a] p-4 sm:p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="font-mono text-xs text-slate-300">{activeExample.fileName}</span>
+                <span className="text-xs text-slate-400">{activeExample.language}</span>
               </div>
-              <pre className="text-[12px] sm:text-[13px] leading-[1.7] font-mono m-0 whitespace-pre-wrap break-words">
+              <pre className="m-0 whitespace-pre-wrap break-words font-mono text-[12px] leading-[1.7] sm:text-[13px]">
                 <code>
-                  {activeExample.code.split('\n').map((line, idx) => {
+                  {activeExample.code.split("\n").map((line, idx) => {
                     const n = idx + 1;
                     const isHighlight = n === activeExample.highlightLine;
                     return (
-                      <span key={n} className={isHighlight ? 'flex items-center -mx-4 sm:-mx-5 px-4 sm:px-5 bg-red-500/15 border-l-[3px] border-red-500' : 'block'}>
-                        <span className="text-slate-500 select-none inline-block w-6 text-right mr-3 shrink-0">{n}</span>
-                        <span className={isHighlight ? 'text-red-100' : 'text-slate-300'}>{line || ' '}</span>
-                        {isHighlight && <span className="ml-auto pl-3 flex items-center gap-1 text-[11px] font-sans font-semibold text-red-300 shrink-0"><AlertTriangle size={11} /> bug</span>}
+                      <span
+                        key={n}
+                        className={
+                          isHighlight
+                            ? "-mx-4 flex items-center border-l-[3px] border-red-500 bg-red-500/15 px-4 sm:-mx-5 sm:px-5"
+                            : "block"
+                        }
+                      >
+                        <span className="mr-3 inline-block w-6 shrink-0 select-none text-right text-slate-500">{n}</span>
+                        <span className={isHighlight ? "text-red-100" : "text-slate-300"}>{line || " "}</span>
+                        {isHighlight && (
+                          <span className="ml-auto flex shrink-0 items-center gap-1 pl-3 font-sans text-[11px] text-red-300">
+                            <AlertTriangle size={11} strokeWidth={1.75} /> bug
+                          </span>
+                        )}
                       </span>
                     );
                   })}
                 </code>
               </pre>
-              <button onClick={handleUseExample} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:text-emerald-200 transition-colors"><Copy size={13} /> {t.tryInChat}</button>
+              <button
+                type="button"
+                onClick={handleUseExample}
+                className="mt-4 inline-flex items-center gap-1.5 rounded text-sm text-emerald-300 hover:text-emerald-200 transition-colors"
+              >
+                <Copy size={14} strokeWidth={1.5} /> {t.tryInChat}
+              </button>
             </div>
 
-            {/* Report pre-calcolato */}
-            <div className="p-4 sm:p-5 bg-[#f8fafc] order-2 flex flex-col gap-3">
-              <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-3">
-                <p className="text-xs font-bold text-red-700 flex items-center gap-1.5"><AlertTriangle size={12} /> {activeReport.errorTitle}</p>
-                <p className="text-xs text-red-600 mt-1 leading-relaxed">{activeReport.errorDesc}</p>
+            {/* Report */}
+            <div className="flex flex-col gap-4 p-4 text-sm sm:p-5">
+              <div className="border-l-2 border-red-500 pl-3">
+                <p className="mb-1 flex items-center gap-2 font-medium text-ink">
+                  <AlertTriangle size={14} strokeWidth={1.75} className="text-red-500" /> {t.errorsTitle}
+                  <span className="rounded bg-red-500/10 px-1.5 py-0.5 font-mono text-xs text-red-600 dark:text-red-400">
+                    {activeReport.errorTitle}
+                  </span>
+                </p>
+                <p className="leading-relaxed text-ink-2">{activeReport.errorDesc}</p>
               </div>
-              <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-3">
-                <p className="text-xs font-bold text-amber-700">{t.explanationTitle}</p>
-                <p className="text-xs text-[#475569] mt-1 leading-relaxed">{activeReport.explanation}</p>
+              <div className="border-l-2 border-amber-500 pl-3">
+                <p className="mb-1 font-medium text-ink">{t.explanationTitle}</p>
+                <p className="leading-relaxed text-ink-2">{activeReport.explanation}</p>
               </div>
-              <div className="rounded-xl border border-[#e2e8f0] bg-white overflow-hidden">
-                <div className="px-3 py-2 bg-white border-b border-[#e2e8f0] flex items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-emerald-700"><Check size={12} /> {t.fixTitle}</div>
-                <div className="font-mono text-xs">
-                  <div className="px-3 py-1.5 bg-red-50 text-red-700 border-l-[3px] border-red-400"><span className="text-red-400 mr-2">−</span>{activeExample.report.diffMinus}</div>
-                  <div className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border-l-[3px] border-emerald-500"><span className="text-emerald-500 mr-2">+</span>{activeExample.report.diffPlus}</div>
-                </div>
+              <div>
+                <p className="mb-1.5 flex items-center gap-1.5 font-medium text-ink">
+                  <Check size={14} strokeWidth={1.75} className="text-brand-ink" /> {t.fixTitle}
+                </p>
+                <pre className="overflow-x-auto rounded-lg bg-[#0f172a] font-mono text-xs leading-[1.7]">
+                  <span className="block whitespace-pre border-l-[3px] border-red-400 bg-red-500/10 px-3 py-1 text-red-200">
+                    <span className="mr-2 select-none text-red-400">−</span>
+                    {activeExample.report.diffMinus}
+                  </span>
+                  <span className="block whitespace-pre border-l-[3px] border-emerald-400 bg-emerald-500/10 px-3 py-1 text-emerald-200">
+                    <span className="mr-2 select-none text-emerald-400">+</span>
+                    {activeExample.report.diffPlus}
+                  </span>
+                </pre>
               </div>
-              <p className="text-xs text-[#64748b]">{activeReport.note} {t.staticNoteSuffix}</p>
+              <p className="mt-auto text-sm text-muted">
+                {activeReport.note} {t.staticNoteSuffix}
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Separatore */}
-        <div className="flex items-center gap-3 my-8">
-          <div className="h-px flex-1 bg-[#e2e8f0]" />
-          <span className="text-xs font-bold tracking-widest uppercase text-[#94a3b8]">{t.orUpload}</span>
-          <div className="h-px flex-1 bg-[#e2e8f0]" />
+        <div className="my-10 flex items-center gap-3">
+          <div className="h-px flex-1 bg-rule" />
+          <span className="text-sm text-muted">{t.orUpload}</span>
+          <div className="h-px flex-1 bg-rule" />
         </div>
 
         <div
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
-          className={`border-2 border-dashed rounded-2xl sm:rounded-3xl p-4 xs:p-6 sm:p-10 3xl:p-14 text-center transition-all ${
-            isDragging 
-              ? 'border-emerald-400 bg-emerald-500/10' 
-              : 'border-[#1e293b]/30 hover:border-emerald-500/50'
+          className={`rounded-2xl border-2 border-dashed p-6 text-center transition-colors sm:p-10 ${
+            isDragging ? "border-brand bg-brand-wash" : "border-rule-strong bg-raised"
           }`}
-          style={{ background: 'linear-gradient(135deg, #0a0c10 0%, #14181f 100%)' }}
         >
-          <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-5 sm:mb-6 border border-emerald-500/20">
-            <Upload className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-400" />
-          </div>
+          <Upload className="mx-auto mb-4 h-7 w-7 text-muted" strokeWidth={1.5} />
+          <p className="mb-1 text-lg font-medium text-ink">{t.dropTitle}</p>
+          <p className="mb-5 text-sm text-muted">{t.dropOr}</p>
 
-          <p className="text-lg xs:text-xl 3xl:text-2xl font-semibold text-white mb-2">
-            {t.dropTitle}
-          </p>
-          <p className="text-sm xs:text-base text-[#94a3b8] mb-5 sm:mb-6">{t.dropOr}</p>
-
-          <label className="inline-flex items-center justify-center gap-2 px-5 xs:px-6 py-3 min-h-[48px] max-w-full bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl cursor-pointer transition-colors text-xs xs:text-sm 3xl:text-base font-medium text-[#cbd5e1]">
-            <FileText size={16} />
+          <label className="inline-flex h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-rule-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-page transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-brand">
+            <FileText size={16} strokeWidth={1.5} />
             {t.chooseFiles}
             <input
               type="file"
               multiple
               onChange={handleFileSelect}
-              className="hidden"
+              className="sr-only"
               accept=".js,.jsx,.ts,.tsx,.py,.java,.cpp,.c,.go,.rs,.php,.sql,.css,.html,.json"
             />
           </label>
 
-          <p className="text-[11px] xs:text-xs 3xl:text-sm text-[#64748b] mt-4 px-2" style={{color: '#64748b'}}>
-            {t.limitsLine}
-          </p>
+          <p className="mt-4 px-2 text-sm text-muted">{t.limitsLine}</p>
         </div>
 
         {files.length > 0 && (
           <div className="mt-8">
-            <div className="flex items-center justify-between mb-3 px-1">
-              <span className="text-sm font-semibold text-[#475569]">
+            <div className="mb-3 flex items-center justify-between px-1">
+              <span className="text-sm font-medium text-ink-2">
                 {t.uploadedFiles} ({files.length}/{MAX_FILES})
               </span>
               <button
+                type="button"
                 onClick={() => setFiles([])}
-                className="text-xs text-red-500 hover:text-red-600 flex items-center gap-1"
+                className="flex items-center gap-1 text-sm text-red-600 hover:text-red-700 dark:text-red-400 transition-colors"
               >
                 <X size={14} /> {t.removeAll}
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {files.map((file, index) => (
-                <div
+                <li
                   key={index}
-                  className="flex items-center justify-between bg-white/5 border border-white/10 rounded-2xl px-4 py-3 group backdrop-blur-sm"
+                  className="group flex items-center justify-between rounded-lg border border-rule bg-surface px-4 py-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <FileText className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <FileText className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.5} />
                     <div className="min-w-0">
-                      <div className="font-medium text-sm text-white truncate">
-                        {file.name}
-                      </div>
-                      <div className="text-[10px] text-[#64748b]">
-                        {file.language}
-                      </div>
+                      <div className="truncate font-mono text-sm text-ink">{file.name}</div>
+                      <div className="text-xs text-muted">{file.language}</div>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => removeFile(index)}
-                    className="opacity-40 group-hover:opacity-100 p-1 text-[#94a3b8] hover:text-red-400 transition-all"
+                    aria-label={`${t.removeAll}: ${file.name}`}
+                    className="rounded p-1 text-muted hover:text-red-500 transition-colors"
                   >
                     <X size={16} />
                   </button>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
         <div className="mt-8 flex flex-col items-center gap-3">
           <button
+            type="button"
             onClick={handleAnalyze}
             disabled={files.length === 0}
-            className="inline-flex items-center justify-center gap-2.5 sm:gap-3 px-6 sm:px-8 py-3.5 sm:py-4 w-full xs:w-auto min-h-[48px] rounded-2xl bg-linear-to-r from-emerald-500 to-teal-500 text-white font-semibold text-base sm:text-lg 3xl:text-xl shadow-lg shadow-emerald-500/20 hover:brightness-105 active:scale-[0.985] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-6 text-base font-medium text-on-brand hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] disabled:cursor-not-allowed disabled:opacity-40 xs:w-auto"
           >
-            <Play className="w-5 h-5" />
-            {t.analyzeA} {files.length > 0 ? `${files.length} file` : ''} {t.analyzeB}
+            <Play className="h-4 w-4" strokeWidth={1.75} />
+            {t.analyzeA} {files.length > 0 ? `${files.length} file` : ""} {t.analyzeB}
           </button>
-          <p className="text-xs text-[#64748b] text-center px-2">
-            {t.realLimits}
-          </p>
+          <p className="px-2 text-center text-sm text-muted">{t.realLimits}</p>
+          <p className="text-center text-sm text-muted">{t.redirectNote}</p>
         </div>
-
-        <p className="text-center text-xs text-[#64748b] mt-4">
-          {t.redirectNote}
-        </p>
       </div>
       <Toast toast={toast} />
-    </motion.section>
+    </section>
   );
 }

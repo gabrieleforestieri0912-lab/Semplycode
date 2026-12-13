@@ -890,31 +890,15 @@ export default function Chat() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const zipInputRef = useRef<HTMLInputElement>(null);
-  const { setThemeMode } = useTheme();
+  const { forceTheme } = useTheme();
   const { language: uiLang } = useLanguage();
 
-  // La chat è sempre scura: forza dark all'ingresso, ripristina il tema precedente all'uscita.
+  // La chat è sempre scura: lo forza finché è aperta, senza cambiare la
+  // preferenza salvata, così il resto del sito resta come l'ha scelto l'utente.
   useEffect(() => {
-    let prev: string | null = null;
-    try {
-      prev = localStorage.getItem("theme");
-    } catch {
-      // storage non disponibile
-    }
-    setThemeMode("dark");
-    return () => {
-      try {
-        if (prev === "dark" || prev === "light") {
-          setThemeMode(prev);
-        } else {
-          localStorage.removeItem("theme");
-          setThemeMode("light");
-        }
-      } catch {
-        // storage non disponibile
-      }
-    };
-  }, [setThemeMode]);
+    forceTheme("dark");
+    return () => forceTheme(null);
+  }, [forceTheme]);
   const typeLabels = getAnalysisTypeLabels(uiLang);
   const typeDescs = getAnalysisTypeDescriptions(uiLang);
   const t = {

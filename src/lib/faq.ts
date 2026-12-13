@@ -3,46 +3,47 @@ export interface FAQItem {
   answer: string;
 }
 
+// Numeri allineati a src/lib/tokenBudget.ts e src/lib/planLimits.ts.
 export const faqsIt: FAQItem[] = [
   {
     question: "Come funziona Semplycode?",
     answer:
-      "Apri Chat AI, incolla codice o carica file. L'AI produce un report con errori, spiegazioni, suggerimenti e codice corretto. Puoi anche chattare sul codice, esportare il report o condividere un link.",
+      "Apri la chat, incolla il codice o carica un file e scegli la modalità. Il report elenca gli errori con la riga, spiega perché succedono e propone il codice corretto. Puoi continuare a chiedere nella stessa chat, esportare il report o condividerlo con un link.",
   },
   {
     question: "Devo registrarmi subito?",
     answer:
-      "No. Puoi provare Chat AI come ospite con 3 analisi al giorno. Con un account gratuito hai 30 crediti al mese (≈30k token, ~6 analisi), cronologia chat e dashboard. 1 credito = 1.000 token ≈ 4.000 caratteri.",
+      "No. Da ospite hai 30 crediti al giorno, circa 6 analisi, in modalità Correzione. Con un account gratuito hai 30 crediti al mese, la Revisione, la cronologia delle chat e il cassetto delle note.",
   },
   {
     question: "Quali linguaggi sono supportati?",
     answer:
-      "JavaScript, TypeScript, Python, Java, C/C++, Go, Rust, PHP, SQL, CSS, HTML, JSON e altri. Il linguaggio viene rilevato automaticamente.",
+      "JavaScript, TypeScript, Python, Java, C, C++, C#, Go, Rust, PHP, SQL, CSS, HTML, JSON e altri. Il linguaggio viene riconosciuto da solo.",
   },
   {
     question: "Come vengono trattati i miei dati?",
     answer:
-      "Il codice viene inviato al motore AI per l'analisi. Se sei registrato, le chat possono essere salvate nel tuo account. Non vendiamo il tuo codice. Leggi la privacy policy per i dettagli.",
+      "Il codice viene inviato al motore AI solo per l'analisi. Se hai un account, le chat vengono salvate nel tuo profilo e puoi cancellarle quando vuoi. Non vendiamo il tuo codice. I dettagli sono nella privacy policy.",
   },
   {
     question: "Posso caricare più file o uno ZIP?",
     answer:
-      "Sì, fino a 5 file (100KB ciascuno) o un archivio ZIP in Chat AI. Puoi anche importare un singolo file da GitHub incollando l'URL.",
+      "Dipende dal piano: 1 file su Free, 3 file e import da GitHub su Starter, 5 file e archivi ZIP su Pro. Ogni file può pesare fino a 100 KB.",
   },
   {
     question: "Qual è la differenza tra i piani?",
     answer:
-      "Gratis: 30 crediti/mese ≈ ~6 analisi. Starter: 1.500 crediti/mese ≈ ~300 analisi e review approfondite. Pro: 3.000 crediti/mese ≈ ~600 analisi, ZIP e modelli avanzati. Team: lista d’attesa con fatturazione centralizzata, fino a 20 file.",
+      "Free: 30 crediti al mese, circa 6 analisi. Starter: 1.500 crediti al mese, più file e GitHub. Pro: 3.000 crediti al mese, ZIP e la modalità Creazione. Team è su lista d'attesa, con una sola fattura per più persone.",
   },
   {
     question: "L'estensione Chrome è disponibile?",
     answer:
-      "In arrivo: la listing sul Chrome Web Store è in preparazione (src/lib/extension.ts). Analizza codice su qualsiasi pagina dal pannello laterale una volta pubblicata; il codice analizzato non viene salvato di default.",
+      "Non ancora sul Chrome Web Store. Puoi già provarla caricandola a mano: i passaggi sono nella guida d'uso. Permette di analizzare il codice di qualsiasi pagina dal pannello laterale di Chrome.",
   },
   {
-    question: "Serve connessione internet?",
+    question: "Serve una connessione a internet?",
     answer:
-      "Sì, l'analisi AI richiede connessione. Puoi scrivere codice nell'editor offline e analizzare quando sei online.",
+      "Sì, per l'analisi. Puoi scrivere nell'editor anche offline: la bozza resta salvata nel browser e la analizzi quando torni online.",
   },
 ];
 
@@ -50,42 +51,42 @@ export const faqsEn: FAQItem[] = [
   {
     question: "How does Semplycode work?",
     answer:
-      "Open Chat AI, paste code or upload files. The AI produces a report with errors, explanations, suggestions and fixed code. You can also chat about the code, export the report or share a link.",
+      "Open the chat, paste your code or upload a file and pick a mode. The report lists each error with its line, explains why it happens and suggests the corrected code. You can keep asking in the same chat, export the report or share it with a link.",
   },
   {
     question: "Do I need to sign up right away?",
     answer:
-      "No. You can try Chat AI as a guest with 3 analyses per day. With a free account you get 30 credits per month (≈30k tokens, ~6 analyses), chat history and dashboard. 1 credit = 1,000 tokens ≈ 4,000 characters.",
+      "No. As a guest you get 30 credits a day, about 6 analyses, in Correction mode. A free account gives you 30 credits a month, Revision mode, chat history and the notes drawer.",
   },
   {
     question: "Which languages are supported?",
     answer:
-      "JavaScript, TypeScript, Python, Java, C/C++, Go, Rust, PHP, SQL, CSS, HTML, JSON and more. The language is detected automatically.",
+      "JavaScript, TypeScript, Python, Java, C, C++, C#, Go, Rust, PHP, SQL, CSS, HTML, JSON and more. The language is detected for you.",
   },
   {
     question: "How is my data handled?",
     answer:
-      "Code is sent to the AI engine for analysis. If you're registered, chats can be saved to your account. We don't sell your code. Read the privacy policy for details.",
+      "Your code is sent to the AI engine only for the analysis. With an account, chats are saved to your profile and you can delete them any time. We don't sell your code. Details are in the privacy policy.",
   },
   {
     question: "Can I upload multiple files or a ZIP?",
     answer:
-      "Yes, up to 5 files (100KB each) or a ZIP archive in Chat AI. You can also import a single file from GitHub by pasting the URL.",
+      "It depends on your plan: 1 file on Free, 3 files and GitHub import on Starter, 5 files and ZIP archives on Pro. Each file can be up to 100 KB.",
   },
   {
     question: "What's the difference between plans?",
     answer:
-      "Free: 30 credits/month ≈ ~6 analyses. Starter: 1,500 credits/month ≈ ~300 analyses and in-depth reviews. Pro: 3,000 credits/month ≈ ~600 analyses, ZIP and advanced models. Team: waitlist with centralized billing, up to 20 files.",
+      "Free: 30 credits a month, about 6 analyses. Starter: 1,500 credits a month, more files and GitHub. Pro: 3,000 credits a month, ZIP and Creation mode. Team is on a waitlist, with one invoice for several people.",
   },
   {
     question: "Is the Chrome extension available?",
     answer:
-      "Coming soon: the Chrome Web Store listing is being prepared (src/lib/extension.ts). It analyzes code on any page from the side panel once published; analyzed code is not saved by default.",
+      "Not on the Chrome Web Store yet. You can already try it by loading it manually: the steps are in the user guide. It lets you analyze code on any page from Chrome's side panel.",
   },
   {
     question: "Do I need an internet connection?",
     answer:
-      "Yes, AI analysis requires a connection. You can write code in the editor offline and analyze when you're online.",
+      "Yes, for the analysis. You can write in the editor offline: the draft stays saved in your browser and you can analyze it once you're back online.",
   },
 ];
 

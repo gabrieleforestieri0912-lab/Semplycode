@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
-import { motion } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Features from "./components/Features";
@@ -27,36 +26,25 @@ const { HowItWorks: HowItWorksLazy, Features: FeaturesLazy, ImportCodeSection: I
 
 const DemoSection = dynamic(() => import("./components/Demo"), {
   ssr: false,
-  loading: () => (
-    <div className="container mx-auto -mt-8 md:-mt-16 mb-12 max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px]">
-      <div className="w-full h-[400px] xs:h-[500px] md:h-[600px] rounded-3xl animate-pulse flex items-center justify-center"
-        style={{ background: "rgba(0,0,0,0.04)", border: "1px solid rgba(0,0,0,0.08)" }}
-      >
-        <span className="text-[#475569]" style={{ fontFamily: "monospace" }}>Caricamento AI Core...</span>
-      </div>
-    </div>
-  )
+  // Spazio riservato della stessa altezza, così la pagina non salta quando la demo arriva.
+  loading: () => <div className="h-[400px] xs:h-[500px] md:h-[600px] w-full rounded-2xl border border-rule bg-raised" />,
 });
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen font-sans bg-white text-[#0f172a] overflow-x-hidden">
+    <div className="flex flex-col min-h-screen font-sans bg-page text-ink overflow-x-hidden">
       <Navbar />
 
       <div className="grow">
         <Hero />
 
         <Suspense fallback={null}>
-          <motion.div
+          <div
             id="demo"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5 }}
             className="container mx-auto max-w-7xl 2xl:max-w-screen-2xl 3xl:max-w-[1720px] 4xl:max-w-[1920px] pt-4 sm:pt-8 pb-4 md:pt-12 md:pb-6"
           >
             <DemoSection />
-          </motion.div>
+          </div>
         </Suspense>
 
         <HowItWorksLazy />

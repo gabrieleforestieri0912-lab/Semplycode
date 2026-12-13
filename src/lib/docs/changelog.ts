@@ -32,6 +32,45 @@ export const CHANGE_KIND_LABEL: Record<ChangeKind, Localized> = {
 
 export const RELEASES: Release[] = [
   {
+    version: 'unreleased',
+    date: null,
+    title: { it: 'Home rinnovata, tema chiaro di default', en: 'Refreshed home page, light theme by default' },
+    changes: {
+      fixed: [
+        {
+          it: 'La home si apre sempre in tema chiaro, a meno che tu non abbia scelto lo scuro nelle impostazioni: prima, dopo aver usato la chat, restava scura',
+          en: 'The home page always opens in the light theme unless you picked dark in settings: before, it stayed dark after using the chat',
+        },
+        {
+          it: 'Prezzi, FAQ e sezioni della home riportano i limiti reali dei piani (ospiti: circa 6 analisi al giorno, non 3; file e ZIP per piano)',
+          en: 'Pricing, FAQ and home page sections show the real plan limits (guests: about 6 analyses a day, not 3; files and ZIP per plan)',
+        },
+        {
+          it: 'Il menu account non mostra più il badge Pro a chi non ha il piano Pro',
+          en: 'The account menu no longer shows a Pro badge to people without the Pro plan',
+        },
+      ],
+      changed: [
+        {
+          it: 'Barra di navigazione fissa in alto, senza animazioni',
+          en: 'Navigation bar fixed at the top, without animations',
+        },
+        {
+          it: 'Sezioni della home riscritte: testi concreti, niente sfumature, bagliori o etichette in maiuscolo, contrasto leggibile sia in chiaro sia in scuro',
+          en: 'Home page sections rewritten: concrete copy, no gradients, glows or uppercase labels, readable contrast in both light and dark themes',
+        },
+        {
+          it: 'Lo sfondo della hero mostra file di codice completi in otto linguaggi, ai lati del titolo, invece di frammenti fluttuanti',
+          en: 'The hero background shows complete code files in eight languages beside the headline, instead of floating fragments',
+        },
+        {
+          it: 'Uno dei file ha un bug segnalato come in un editor, con la spiegazione sotto la riga',
+          en: 'One of the files has a bug flagged like in an editor, with the explanation under the line',
+        },
+      ],
+    },
+  },
+  {
     version: '0.10.2',
     date: '2026-12-13',
     title: { it: 'Reset password funzionante', en: 'Working password reset' },

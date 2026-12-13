@@ -140,7 +140,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SpeedInsights />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+            // Prima del paint: chiaro di default, scuro se l'utente l'ha scelto
+            // (chiave theme-pref, vedi ThemeContext) o se è la chat, sempre scura.
+            __html: `(function(){try{var d=document.documentElement;var t=localStorage.getItem('theme-pref');if(t==='dark'||location.pathname.indexOf('/chat')===0){d.classList.add('dark');}else{d.classList.add('light');}}catch(e){}})();`,
           }}
         />
       </head>

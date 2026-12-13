@@ -4,273 +4,211 @@ import React from "react";
 import { motion } from "framer-motion";
 import { useSupabaseSession } from "@/lib/auth";
 import { useLanguage } from "@/context/LanguageContext";
-import { ArrowRight, AlertTriangle } from "lucide-react";
-import CodeFloatBackground from "./CodeFloatBackground";
+import { AlertTriangle } from "lucide-react";
+import HeroCodeBackground from "./HeroCodeBackground";
+
+const COPY = {
+  it: {
+    titleA: "Smetti di combattere con il codice.",
+    titleB: "Inizia a capirlo.",
+    subtitle:
+      "Incolla il codice: Semplycode trova gli errori, ti dice in che riga sono e perché succedono, e propone la correzione. In italiano, in più di 20 linguaggi.",
+    ctaPrimary: "Prova gratis",
+    ctaSecondary: "Vedi come funziona",
+    proof: "Piano gratuito con 30 crediti al mese, circa 6 analisi",
+    file: "calcolaTotale.js",
+    arr: "carrello",
+    total: "totale",
+    price: "prezzo",
+    fn: "calcolaTotale",
+    bugTitle: "Perché è un bug",
+    bugTextA: "La condizione",
+    bugTextB: "fa leggere",
+    bugTextC: "che è",
+    bugTextD: ". Alla riga 4",
+    bugTextE: "genera un",
+    bugTextF: "e il totale non viene calcolato",
+    fixTitle: "Correzione",
+    fixNoteA: "Sostituisci",
+    fixNoteB: "con",
+    fixNoteC: ": l'indice resta tra 0 e length - 1.",
+    caption: "Esempio di analisi: errore con la riga, causa e correzione",
+  },
+  en: {
+    titleA: "Stop fighting your code.",
+    titleB: "Start understanding it.",
+    subtitle:
+      "Paste your code: Semplycode finds the errors, tells you which line they're on and why they happen, and suggests the fix. In plain language, across 20+ programming languages.",
+    ctaPrimary: "Try it free",
+    ctaSecondary: "See how it works",
+    proof: "Free plan with 30 credits a month, about 6 analyses",
+    file: "calculateTotal.js",
+    arr: "cart",
+    total: "total",
+    price: "price",
+    fn: "calculateTotal",
+    bugTitle: "Why it's a bug",
+    bugTextA: "The",
+    bugTextB: "condition reads",
+    bugTextC: "which is",
+    bugTextD: ". At line 4,",
+    bugTextE: "throws a",
+    bugTextF: "and the total is never computed",
+    fixTitle: "Fix",
+    fixNoteA: "Replace",
+    fixNoteB: "with",
+    fixNoteC: ": the index stays between 0 and length - 1.",
+    caption: "Analysis example: error with its line, cause and fix",
+  },
+};
+
+const chip = "px-1.5 py-0.5 rounded border border-rule bg-surface font-mono text-[12px] text-ink";
+const lineNo = "mr-3 inline-block w-6 select-none text-right text-slate-500";
 
 const Hero = () => {
   const { status } = useSupabaseSession();
   const { language } = useLanguage();
-  const t = {
-    it: {
-      titleA: "Smetti di combattere con il codice.",
-      titleB: "Inizia a capirlo.",
-      subtitle:
-        "Semplycode scompone la logica complessa, trova i bug istantaneamente e ti insegna a scrivere codice migliore con spiegazioni AI in tempo reale.",
-      ctaPrimary: "Prova Gratis",
-      ctaSecondary: "Vedi come funziona",
-      proofA: "In italiano",
-      proofB: "20+ linguaggi",
-      proofC: "piano gratuito con 10 analisi al giorno",
-      bugTitle: "Perché è un bug",
-      bugTextA: "La condizione",
-      bugTextB: "fa accedere a",
-      bugTextC: "che è",
-      bugTextD: ". Alla riga 4",
-      bugTextE: "lancia",
-      bugTextF: "e il totale diventa",
-      fixTitle: "Fix proposto",
-      fixNoteA: "Basta sostituire",
-      fixNoteB: "con",
-      fixNoteC: ": l'indice resta nell'intervallo valido 0 … length-1.",
-      caption: "Esempio reale · rilevato da Semplycode in italiano con spiegazione e diff correttivo",
-    },
-    en: {
-      titleA: "Stop fighting your code.",
-      titleB: "Start understanding it.",
-      subtitle:
-        "Semplycode breaks down complex logic, finds bugs instantly and teaches you to write better code with real-time AI explanations.",
-      ctaPrimary: "Try Free",
-      ctaSecondary: "See how it works",
-      proofA: "In English",
-      proofB: "20+ languages",
-      proofC: "free plan with 10 analyses per day",
-      bugTitle: "Why it's a bug",
-      bugTextA: "The",
-      bugTextB: "condition accesses",
-      bugTextC: "which is",
-      bugTextD: ". At line 4,",
-      bugTextE: "throws",
-      bugTextF: "and the total becomes",
-      fixTitle: "Proposed fix",
-      fixNoteA: "Just replace",
-      fixNoteB: "with",
-      fixNoteC: ": the index stays in the valid range 0 … length-1.",
-      caption: "Real example · detected by Semplycode in English with explanation and corrective diff",
-    },
-  }[language];
+  const t = COPY[language === "en" ? "en" : "it"];
 
-  const handleMainButtonClick = () => {
+  // Una sola entrata al caricamento: il contenuto sale di poco e appare.
+  // Con "riduci movimento" attivo, MotionConfig (layout) toglie lo spostamento.
+  const enter = (delay: number) => ({
+    initial: { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] as const },
+  });
+
+  const goToApp = () => {
     window.location.href = status === "authenticated" ? "/chat" : "/login";
   };
 
   return (
-    <section className="relative pt-14 sm:pt-20 md:pt-28 lg:pt-32 pb-14 sm:pb-20 md:pb-24 lg:pb-32 overflow-hidden">
-      {/* Background orbs */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 2 }}
-          className="absolute top-[-120px] left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(16,185,129,0.18) 0%, rgba(16,185,129,0.06) 40%, transparent 68%)",
-          }}
-        />
-        <div
-          className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 65%)",
-          }}
-        />
-        <div
-          className="absolute top-1/2 right-[-80px] w-[360px] h-[360px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(16,185,129,0.07) 0%, transparent 65%)",
-          }}
-        />
-      </div>
+    <section className="relative overflow-hidden bg-page pt-28 sm:pt-32 lg:pt-36 pb-16 sm:pb-20 lg:pb-28">
+      {/* File di codice veri ai lati del titolo (decorativo, aria-hidden) */}
+      <HeroCodeBackground />
 
-      {/* Background codice fluttuante (decorativo, aria-hidden) */}
-      <CodeFloatBackground />
-
-      <div className="container mx-auto relative z-10 max-w-5xl 2xl:max-w-6xl 3xl:max-w-7xl 4xl:max-w-[1400px]">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-0">
-          {/* Headline - fix doppio spazio "combattere con" */}
+      <div className="container relative z-10 mx-auto max-w-5xl 2xl:max-w-6xl">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-0">
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-[clamp(1.9rem,5vw,5.5rem)] 3xl:text-[6rem] 4xl:text-[7rem] font-black tracking-tight mb-5 sm:mb-6 md:mb-8 leading-[1.1] relative text-[#0f172a]"
+            {...enter(0)}
+            className="mb-6 text-[clamp(2.25rem,5.2vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink text-balance"
           >
-            <span className="relative z-[1]">{t.titleA}</span>
+            {t.titleA}
             <br />
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.7 }}
-              style={{
-                background: "linear-gradient(135deg, #10b981 0%, #34d399 50%, #6ee7b7 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                fontStyle: "italic",
-                position: "relative",
-                zIndex: 1,
-                display: "inline-block",
-              }}
-            >
-              {t.titleB}
-            </motion.span>
+            {t.titleB}
           </motion.h1>
 
-          {/* Subtitle */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="text-sm sm:text-base md:text-lg lg:text-xl mb-8 sm:mb-10 md:mb-12 max-w-2xl 3xl:max-w-3xl mx-auto leading-relaxed text-[#64748b]"
+            {...enter(0.06)}
+            className="mx-auto mb-10 max-w-[36rem] text-base leading-relaxed text-ink-2 sm:text-lg"
           >
             {t.subtitle}
           </motion.p>
 
-          {/* CTA: una primaria + un link secondario (H1: Aggiungi a Chrome rimosso; H2: Prova Chat AI rimosso) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="flex flex-col xs:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-3xl mx-auto w-full"
-          >
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={handleMainButtonClick}
-              className="w-full xs:w-auto min-w-[200px] sm:min-w-[240px] inline-flex items-center justify-center gap-2.5 sm:gap-3 px-6 sm:px-8 md:px-10 py-3.5 sm:py-4 rounded-full text-sm sm:text-base font-bold transition-all"
-              style={{
-                background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-                color: "#fff",
-                boxShadow: "0 0 40px rgba(16,185,129,0.35), 0 4px 20px rgba(0,0,0,0.3)",
-              }}
+          <motion.div {...enter(0.12)} className="flex flex-col items-center justify-center gap-3 xs:flex-row">
+            <button
+              type="button"
+              onClick={goToApp}
+              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-brand px-6 text-base font-medium text-on-brand hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] xs:w-auto"
             >
               {t.ctaPrimary}
-              <ArrowRight size={16} />
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => document.getElementById('come-funziona')?.scrollIntoView({ behavior: 'smooth' })}
-              className="w-full xs:w-auto min-w-[200px] sm:min-w-[200px] inline-flex items-center justify-center gap-1.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-sm sm:text-[15px] font-semibold border border-[#e2e8f0] bg-white text-[#0f172a] hover:bg-[#f8fafc] hover:border-emerald-200 hover:text-emerald-700 shadow-sm transition-all"
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                document.getElementById("come-funziona")?.scrollIntoView({ behavior: "smooth" })
+              }
+              className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-rule-strong bg-surface px-6 text-base font-medium text-ink hover:bg-raised transition-colors xs:w-auto"
             >
               {t.ctaSecondary}
-              <ArrowRight size={14} className="opacity-60" />
-            </motion.button>
+            </button>
           </motion.div>
 
-          {/* Social proof - fatti veri senza glifo */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm 3xl:text-base"
-            style={{ color: "#475569" }}
-          >
-            <span>{t.proofA}</span>
-            <span className="text-[#94a3b8]">·</span>
-            <span>{t.proofB}</span>
-            <span className="text-[#94a3b8]">·</span>
-            <span>{t.proofC}</span>
-          </motion.div>
+          <motion.p {...enter(0.18)} className="mt-6 text-sm text-muted">
+            {t.proof}
+          </motion.p>
         </div>
 
-        {/* Visual centrale: esempio reale statico - snippet con bug, riga evidenziata, spiegazione, fix diff */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.75 }}
-          className="mt-10 sm:mt-14 max-w-[720px] mx-auto px-4 sm:px-0"
-        >
-          <div className="rounded-2xl sm:rounded-3xl border border-[#e2e8f0] bg-white shadow-xl shadow-black/[0.06] overflow-hidden text-left">
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#e2e8f0] bg-[#f8fafc]">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <span className="ml-2 text-xs font-mono font-semibold text-[#475569]">calcolaTotale.js</span>
-              </div>
-              <span className="text-[11px] font-bold tracking-widest uppercase px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                JavaScript
-              </span>
+        {/* Esempio reale: codice con bug, riga evidenziata, spiegazione, correzione */}
+        <motion.figure {...enter(0.24)} className="mx-auto mt-14 max-w-[720px] px-4 sm:mt-16 sm:px-0">
+          <div className="overflow-hidden rounded-2xl border border-rule bg-surface text-left shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
+            <div className="flex items-center justify-between border-b border-rule bg-raised px-4 py-3 sm:px-5">
+              <span className="font-mono text-xs text-ink-2">{t.file}</span>
+              <span className="text-xs text-muted">JavaScript</span>
             </div>
 
-            {/* Code snippet con riga evidenziata */}
-            <div className="bg-[#0f172a] px-0 py-0 overflow-x-auto">
-              <pre className="text-[12px] sm:text-[13px] leading-[1.7] font-mono m-0 p-4 sm:p-5">
+            {/* Il codice resta scuro in entrambi i temi, come nella chat */}
+            <div className="overflow-x-auto bg-[#0f172a]">
+              <pre className="m-0 p-4 font-mono text-[12px] leading-[1.7] sm:p-5 sm:text-[13px]">
                 <code>
-                  <span className="text-slate-500 select-none inline-block w-6 text-right mr-3">1</span>
+                  <span className={lineNo}>1</span>
                   <span className="text-slate-300">function </span>
-                  <span className="text-emerald-300">calcolaTotale</span>
-                  <span className="text-slate-300">(carrello) {"{"}</span>
+                  <span className="text-emerald-300">{t.fn}</span>
+                  <span className="text-slate-300">({t.arr}) {"{"}</span>
                   {"\n"}
-                  <span className="text-slate-500 select-none inline-block w-6 text-right mr-3">2</span>
-                  <span className="text-slate-300">  let totale = 0;</span>
+                  <span className={lineNo}>2</span>
+                  <span className="text-slate-300">  let {t.total} = 0;</span>
                   {"\n"}
-                  <span className="flex items-center -mx-4 sm:-mx-5 px-4 sm:px-5 bg-red-500/15 border-l-[3px] border-red-500">
-                    <span className="text-slate-500 select-none inline-block w-6 text-right mr-3">3</span>
+                  <span className="-mx-4 flex items-center border-l-[3px] border-red-500 bg-red-500/15 px-4 sm:-mx-5 sm:px-5">
+                    <span className="mr-3 inline-block w-6 select-none text-right text-slate-400">3</span>
                     <span className="text-slate-100">  for (let i = 0; i </span>
-                    <span className="bg-red-500/30 text-red-200 px-1 rounded">&lt;= carrello.length</span>
+                    <span className="rounded bg-red-500/30 px-1 text-red-200">&lt;= {t.arr}.length</span>
                     <span className="text-slate-100">; i++) {"{"}</span>
-                    <span className="ml-auto pl-3 flex items-center gap-1 text-[11px] font-sans font-semibold text-red-300">
-                      <AlertTriangle size={12} /> bug
+                    <span className="ml-auto flex items-center gap-1 pl-3 font-sans text-[11px] text-red-300">
+                      <AlertTriangle size={12} strokeWidth={1.75} /> bug
                     </span>
                   </span>
                   {"\n"}
-                  <span className="text-slate-500 select-none inline-block w-6 text-right mr-3">4</span>
-                  <span className="text-slate-300">    totale += carrello[i].prezzo;</span>
+                  <span className={lineNo}>4</span>
+                  <span className="text-slate-300">    {t.total} += {t.arr}[i].{t.price};</span>
                   {"\n"}
-                  <span className="text-slate-500 select-none inline-block w-6 text-right mr-3">5</span>
+                  <span className={lineNo}>5</span>
                   <span className="text-slate-300">  {"}"}</span>
                   {"\n"}
-                  <span className="text-slate-500 select-none inline-block w-6 text-right mr-3">6</span>
-                  <span className="text-slate-300">  return totale;</span>
+                  <span className={lineNo}>6</span>
+                  <span className="text-slate-300">  return {t.total};</span>
                   {"\n"}
-                  <span className="text-slate-500 select-none inline-block w-6 text-right mr-3">7</span>
+                  <span className={lineNo}>7</span>
                   <span className="text-slate-300">{"}"}</span>
                 </code>
               </pre>
             </div>
 
-            {/* Spiegazione in italiano */}
-            <div className="px-4 sm:px-5 py-4 bg-amber-50/70 border-y border-amber-200/60">
-              <p className="text-xs font-bold tracking-widest uppercase text-amber-700 mb-1.5 flex items-center gap-1.5">
-                <AlertTriangle size={13} /> {t.bugTitle}
+            <div className="border-b border-rule px-4 py-4 sm:px-5">
+              <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink">
+                <AlertTriangle size={15} strokeWidth={1.75} className="text-amber-500" /> {t.bugTitle}
               </p>
-              <p className="text-sm leading-relaxed text-[#334155]">
-                {t.bugTextA} <code className="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800 font-mono text-xs">&lt;=</code> {t.bugTextB}{" "}
-                <code className="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800 font-mono text-xs">carrello[carrello.length]</code> {t.bugTextC}{" "}
-                <code className="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800 font-mono text-xs">undefined</code>{t.bugTextD}{" "}
-                <code className="font-mono text-xs">undefined.prezzo</code> {t.bugTextE} <span className="font-semibold">TypeError</span> {t.bugTextF}{" "}
-                <code className="font-mono text-xs">NaN</code>.
+              <p className="text-sm leading-relaxed text-ink-2">
+                {t.bugTextA} <code className={chip}>&lt;=</code> {t.bugTextB}{" "}
+                <code className={chip}>
+                  {t.arr}[{t.arr}.length]
+                </code>{" "}
+                {t.bugTextC} <code className={chip}>undefined</code>
+                {t.bugTextD} <code className={chip}>undefined.{t.price}</code> {t.bugTextE}{" "}
+                <code className={chip}>TypeError</code> {t.bugTextF}.
               </p>
             </div>
 
-            {/* Fix in diff */}
-            <div className="px-4 sm:px-5 py-4 bg-[#f8fafc]">
-              <p className="text-xs font-bold tracking-widest uppercase text-emerald-700 mb-2">{t.fixTitle}</p>
-              <pre className="text-[12px] sm:text-[13px] leading-[1.7] font-mono rounded-xl overflow-hidden border border-[#e2e8f0] bg-white">
+            <div className="bg-raised px-4 py-4 sm:px-5">
+              <p className="mb-2 text-sm font-medium text-ink">{t.fixTitle}</p>
+              <pre className="overflow-hidden rounded-lg bg-[#0f172a] font-mono text-[12px] leading-[1.7] sm:text-[13px]">
                 <code>
-                  <span className="block px-3 sm:px-4 py-1 bg-red-50 text-red-700 border-l-[3px] border-red-400">
-                    <span className="text-red-400 select-none mr-2">−</span>for (let i = 0; i &lt;= carrello.length; i++) {"{"}
+                  <span className="block border-l-[3px] border-red-400 bg-red-500/10 px-3 py-1 text-red-200 sm:px-4">
+                    <span className="mr-2 select-none text-red-400">−</span>for (let i = 0; i &lt;= {t.arr}.length; i++) {"{"}
                   </span>
-                  <span className="block px-3 sm:px-4 py-1 bg-emerald-50 text-emerald-700 border-l-[3px] border-emerald-500">
-                    <span className="text-emerald-500 select-none mr-2">+</span>for (let i = 0; i &lt; carrello.length; i++) {"{"}
+                  <span className="block border-l-[3px] border-emerald-400 bg-emerald-500/10 px-3 py-1 text-emerald-200 sm:px-4">
+                    <span className="mr-2 select-none text-emerald-400">+</span>for (let i = 0; i &lt; {t.arr}.length; i++) {"{"}
                   </span>
                 </code>
               </pre>
-              <p className="mt-2.5 text-xs text-[#64748b]">{t.fixNoteA} <span className="font-mono">&lt;=</span> {t.fixNoteB} <span className="font-mono">&lt;</span>{t.fixNoteC}</p>
+              <p className="mt-2.5 text-sm text-ink-2">
+                {t.fixNoteA} <span className="font-mono">&lt;=</span> {t.fixNoteB} <span className="font-mono">&lt;</span>
+                {t.fixNoteC}
+              </p>
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-[#94a3b8]">{t.caption}</p>
-        </motion.div>
+          <figcaption className="mt-3 text-center text-sm text-muted">{t.caption}</figcaption>
+        </motion.figure>
       </div>
     </section>
   );

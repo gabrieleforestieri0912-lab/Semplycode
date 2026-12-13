@@ -1,4 +1,7 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
+
+/* `dark:` segue il tema scelto nel sito (classe .dark su <html>), non quello del sistema. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Gradient text: robust across browsers (Safari needs -webkit-text-fill-color) */
 .text-gradient {
@@ -15,6 +18,25 @@
   --primary: #059669;
   --primary-foreground: #ffffff;
   --accent: #d1fae5;
+
+  /*
+   * Scala del sito (landing, navbar, footer): neutri leggermente freddi,
+   * come un editor, e il verde del brand come unico accento.
+   * Contrasto del testo su --page: ink 17:1, ink-2 7.5:1, muted 4.9:1.
+   */
+  --page: #ffffff;
+  --surface: #ffffff;
+  --raised: #f5f7f9;
+  --ink: #111827;
+  --ink-2: #4b5565;
+  --muted: #667085;
+  --rule: rgba(17, 24, 39, 0.09);
+  --rule-strong: rgba(17, 24, 39, 0.16);
+  --brand: #047857;
+  --brand-ink: #047857;
+  --on-brand: #ffffff;
+  --brand-wash: #ecf8f3;
+  --brand-rule: rgba(4, 120, 87, 0.22);
 }
 
 .dark {
@@ -23,6 +45,21 @@
   --primary: #10b981;
   --primary-foreground: #ffffff;
   --accent: #064e3b;
+
+  /* Contrasto su --page: ink 17:1, ink-2 8.6:1, muted 5.6:1. */
+  --page: #080d14;
+  --surface: #0e141d;
+  --raised: #151c27;
+  --ink: #eef0f5;
+  --ink-2: #a8b2c1;
+  --muted: #8a95a7;
+  --rule: rgba(238, 240, 245, 0.08);
+  --rule-strong: rgba(238, 240, 245, 0.15);
+  --brand: #34d399;
+  --brand-ink: #4ade9f;
+  --on-brand: #04261a;
+  --brand-wash: rgba(52, 211, 153, 0.1);
+  --brand-rule: rgba(52, 211, 153, 0.28);
 }
 
 @theme inline {
@@ -31,6 +68,19 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-on-brand: var(--on-brand);
+  --color-brand-wash: var(--brand-wash);
+  --color-brand-rule: var(--brand-rule);
   --font-sans: var(--font-display);
   --font-mono: var(--font-mono);
   --breakpoint-xs: 30rem;
@@ -293,44 +343,7 @@ html:not(.dark) .chat-shell [class*="placeholder:text-gray-600"]::placeholder { 
 @media (prefers-reduced-motion: reduce) {
   .code-float-line { animation: none; }
   .code-float-item { animation: none; opacity: 1; }
-  .group:hover .spray-dot,
-  .group:active .spray-dot,
-  .group:focus-visible .spray-dot { animation: none; }
   html { scroll-behavior: auto; }
-}
-
-/* ========================================
-   Bottone "Prova Chat AI": spray di pallini
-   Partono dal bordo e diffondono verso l'esterno,
-   in loop su hover / active (touch) / focus.
-   ======================================== */
-@keyframes chat-spray {
-  0% {
-    transform: translate(-50%, -50%) scale(0.5);
-    opacity: 0;
-  }
-  22% {
-    opacity: 1;
-  }
-  72% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.25);
-    opacity: 0;
-  }
-}
-
-.spray-dot {
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.group:hover .spray-dot,
-.group:active .spray-dot,
-.group:focus-visible .spray-dot {
-  animation: chat-spray var(--spray-dur, 1.1s) ease-out infinite;
-  animation-delay: var(--spray-delay, 0s);
 }
 
 /* Mobile: solo i blocchi a sinistra */
