@@ -1,7 +1,6 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useLanguage } from "@/context/LanguageContext";
 import { HERO_SNIPPETS, type HeroLang, type HeroSnippet } from "@/lib/heroSnippets";
 import s from "./HeroCodeBackground.module.css";
 
@@ -61,44 +60,29 @@ function markBug(tokens: Token[], start: number, end: number): Token[] {
   return out;
 }
 
-function CodePanel({ snippet, lang }: { snippet: HeroSnippet; lang: "it" | "en" }) {
+function RawCode({ snippet }: { snippet: HeroSnippet }) {
   const lines = snippet.code.split("\n");
   return (
-    <div className={s.panel}>
-      <div className={s.bar}>
-        <span className={s.file}>{snippet.file}</span>
-      </div>
-      <div className={s.code}>
-        {lines.map((line, i) => {
-          const no = i + 1;
-          let tokens = tokenize(line, snippet.lang);
-          const issue = snippet.issue?.line === no ? snippet.issue : null;
-          if (issue) {
-            const at = line.indexOf(issue.match);
-            if (at >= 0) tokens = markBug(tokens, at, at + issue.match.length);
-          }
-          return (
-            <div key={no}>
-              <div className={s.line}>
-                <span className={s.no}>{no}</span>
-                <span>
-                  {tokens.map((t, ti) => (
-                    <span key={ti} className={`${s[t.kind]} ${t.bug ? s.bug : ""}`}>
-                      {t.text}
-                    </span>
-                  ))}
-                </span>
-              </div>
-              {issue && (
-                <div className={s.diag}>
-                  <span className={s.no} />
-                  <span>{issue.note[lang]}</span>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+    <div className={s.code}>
+      {lines.map((line, i) => {
+        const no = i + 1;
+        let tokens = tokenize(line, snippet.lang);
+        const issue = snippet.issue?.line === no ? snippet.issue : null;
+        if (issue) {
+          const at = line.indexOf(issue.match);
+          if (at >= 0) tokens = markBug(tokens, at, at + issue.match.length);
+        }
+        return (
+          <div key={no} className={s.line}>
+            {tokens.map((t, ti) => (
+              <span key={ti} className={`${s[t.kind]} ${t.bug ? s.bug : ""}`}>
+                {t.text}
+              </span>
+            ))}
+            {line === "" && " "}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -123,24 +107,31 @@ const SLOTS: { file: string; side: "l" | "r"; top: string; inset: string; tier: 
 
 const BY_FILE = new Map(HERO_SNIPPETS.map((sn) => [sn.file, sn]));
 
-/** Sfondo della hero: file di codice veri in più linguaggi, ai lati del titolo. */
+/** Sfondo della hero: codice vero in più linguaggi che galleggia ai lati del titolo. */
 export default function HeroCodeBackground() {
-  const { language } = useLanguage();
-  const lang = language === "en" ? "en" : "it";
-
   return (
     <div aria-hidden="true" className={s.root}>
       {SLOTS.map((slot, i) => {
         const snippet = BY_FILE.get(slot.file);
         if (!snippet) return null;
-        const style = { top: slot.top, "--inset": slot.inset, "--i": i % 4 } as CSSProperties;
+        // Ritmo diverso per ogni blocco, così non si muovono all'unisono.
+        const style = {
+          top: slot.top,
+          "--inset": slot.inset,
+          "--i": i % 4,
+          "--float-dur": `${16 + ((i * 5) % 9)}s`,
+          "--float-delay": `${-((i * 3.7) % 12)}s`,
+          "--float-y": `${10 + ((i * 7) % 8)}px`,
+        } as CSSProperties;
         return (
           <div
             key={slot.file}
-            className={`${s.slot} ${slot.side === "l" ? s.left : s.right} ${s[`tier${slot.tier}`]}`}
+            className={`${s.slot} ${slot.side === "l" ? s.left : s.right} ${s[`tier${slot.tier}`] ?? ""}`}
             style={style}
           >
-            <CodePanel snippet={snippet} lang={lang} />
+            <div className={s.float}>
+              <RawCode snippet={snippet} />
+            </div>
           </div>
         );
       })}

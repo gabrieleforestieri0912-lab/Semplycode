@@ -3045,7 +3045,7 @@ export default function Chat() {
               <span className="shrink-0" aria-hidden />
             )}
             <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-              <QuotaBadge className="hidden sm:flex" />
+              <QuotaBadge />
               <input
                 ref={fileInputRef}
                 type="file"

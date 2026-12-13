@@ -10,6 +10,7 @@ Home rinnovata, tema chiaro di default
 
 ### Aggiunto
 
+- Barra dei crediti nella chat: una minimappa in cui ogni riga è un’analisi, con il dettaglio di crediti, analisi rimaste e azzeramento
 - Tutto il sito in inglese: privacy, termini, pagine 404 ed errore, titolo della scheda, messaggi della chat e degli errori, testi dell’export
 - Supporto per piano: le richieste da Starter arrivano con l’email dell’account per la risposta, quelle da Pro marcate come prioritarie
 - Link “Contatta il supporto” nelle Impostazioni e sezione Supporto nella guida
@@ -20,7 +21,7 @@ Home rinnovata, tema chiaro di default
 - Privacy policy riscritta: cosa salviamo e per quanto, quali fornitori trattano i dati, e l’impegno a non vendere il codice né usarlo per addestrare modelli
 - Barra di navigazione fissa in alto, senza animazioni
 - Sezioni della home riscritte: testi concreti, niente sfumature, bagliori o etichette in maiuscolo, contrasto leggibile sia in chiaro sia in scuro
-- Lo sfondo della hero mostra file di codice completi in otto linguaggi, ai lati del titolo, invece di frammenti fluttuanti
+- Lo sfondo della hero mostra codice completo in otto linguaggi, senza riquadri, che galleggia lentamente ai lati del titolo
 - Uno dei file ha un bug segnalato come in un editor, con la spiegazione sotto la riga
 
 ### Corretto

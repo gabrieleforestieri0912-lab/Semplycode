@@ -60,6 +60,10 @@ export const RELEASES: Release[] = [
       ],
       added: [
         {
+          it: 'Barra dei crediti nella chat: una minimappa in cui ogni riga è un’analisi, con il dettaglio di crediti, analisi rimaste e azzeramento',
+          en: 'Credit bar in the chat: a minimap where each line is one analysis, with details on credits, analyses left and reset date',
+        },
+        {
           it: 'Tutto il sito in inglese: privacy, termini, pagine 404 ed errore, titolo della scheda, messaggi della chat e degli errori, testi dell’export',
           en: 'The whole site in English: privacy, terms, 404 and error pages, tab title, chat and error messages, export text',
         },
@@ -90,8 +94,8 @@ export const RELEASES: Release[] = [
           en: 'Home page sections rewritten: concrete copy, no gradients, glows or uppercase labels, readable contrast in both light and dark themes',
         },
         {
-          it: 'Lo sfondo della hero mostra file di codice completi in otto linguaggi, ai lati del titolo, invece di frammenti fluttuanti',
-          en: 'The hero background shows complete code files in eight languages beside the headline, instead of floating fragments',
+          it: 'Lo sfondo della hero mostra codice completo in otto linguaggi, senza riquadri, che galleggia lentamente ai lati del titolo',
+          en: 'The hero background shows complete code in eight languages, without frames, slowly floating beside the headline',
         },
         {
           it: 'Uno dei file ha un bug segnalato come in un editor, con la spiegazione sotto la riga',
