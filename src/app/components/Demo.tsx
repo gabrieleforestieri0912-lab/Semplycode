@@ -245,11 +245,47 @@ interface DemoMessageProps {
   message: Message;
   lang: "it" | "en";
   isLastAssistant?: boolean;
+  /** La risposta sta ancora arrivando: l'avatar mostra il cursore che scrive. */
+  isStreaming?: boolean;
   onRegenerate?: () => void;
 }
 
+/**
+ * Avatar di Semplycode: le graffe del marchio su un riquadro scuro, come una
+ * scheda dell'editor. Mentre la risposta arriva, tra le graffe lampeggia un
+ * cursore di testo; a risposta finita resta un trattino fermo.
+ */
+const DemoAvatar = ({ streaming }: { streaming: boolean }) => (
+  <div
+    className="relative mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-[#0b1714] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+    aria-hidden="true"
+  >
+    <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
+      <path
+        d="M11 8.5c-2 0-3 1-3 3v2c0 1.3-.7 2-2 2.5 1.3.5 2 1.2 2 2.5v2c0 2 1 3 3 3"
+        stroke="#34d399"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M21 8.5c2 0 3 1 3 3v2c0 1.3.7 2 2 2.5-1.3.5-2 1.2-2 2.5v2c0 2-1 3-3 3"
+        stroke="#34d399"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {streaming ? (
+        <rect x="15" y="11" width="2" height="10" rx="1" fill="#a7f3d0" className="demo-caret" />
+      ) : (
+        <rect x="13" y="19" width="6" height="2" rx="1" fill="#a7f3d0" />
+      )}
+    </svg>
+  </div>
+);
+
 /** Bolla messaggio identica alla chat: utente a destra, AI a sinistra con avatar e azioni. */
-const DemoMessage = ({ message, lang, isLastAssistant, onRegenerate }: DemoMessageProps) => {
+const DemoMessage = ({ message, lang, isLastAssistant, isStreaming = false, onRegenerate }: DemoMessageProps) => {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
   const displayContent = isUser ? message.content : stripThinking(message.content);
@@ -266,12 +302,7 @@ const DemoMessage = ({ message, lang, isLastAssistant, onRegenerate }: DemoMessa
 
   return (
     <div className={`flex w-full gap-2.5 ${isUser ? "justify-end" : "justify-start"}`}>
-      {!isUser && (
-        <div className="shrink-0 w-8 h-8 rounded-full overflow-hidden bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center mt-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/semplycode.png" alt="Semplycode AI" className="w-full h-full object-cover" />
-        </div>
-      )}
+      {!isUser && <DemoAvatar streaming={isStreaming} />}
       <div
         className={`${isUser ? "max-w-[85%]" : "flex-1 min-w-0"} rounded-2xl ${isUser
           ? "bg-primary/20 border border-primary/30 text-gray-100 px-4 py-3"
@@ -1366,6 +1397,7 @@ const DemoSection = () => {
                       message={msg}
                       lang={uiLang}
                       isLastAssistant={isLast && msg.role === "assistant"}
+                      isStreaming={isLast && msg.role === "assistant" && isLoading}
                       onRegenerate={
                         isLast && msg.role === "assistant" && !isLoading
                           ? () => performAutoAnalysis(code)

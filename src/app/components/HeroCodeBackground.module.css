@@ -11,7 +11,6 @@
   --fn: #0f172a;
   --type: #0e7490;
   --com: #94a3b8;
-  --bug: #dc2626;
   --code-opacity: 0.62;
 
   position: absolute;
@@ -34,7 +33,6 @@
   --fn: #e2e8f0;
   --type: #7dd3e8;
   --com: #5b6878;
-  --bug: #f97066;
   --code-opacity: 0.55;
 }
 
@@ -116,11 +114,6 @@
   color: inherit;
 }
 
-.bug {
-  text-decoration: underline wavy var(--bug);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
 
 /* Da 1280 px: tre blocchi per lato. Sotto, titolo e pulsanti occupano quasi
    tutta la larghezza e il codice finirebbe sotto il testo. */

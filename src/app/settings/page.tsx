@@ -380,7 +380,7 @@ export default function SettingsPage() {
             </div>
             {user.plan === "free" && (
               <Link
-                href="/#prezzi"
+                href="/pricing"
                 className="shrink-0 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-semibold rounded-xl shadow shadow-emerald-500/20 hover:brightness-110 transition-all"
               >
                 Upgrade

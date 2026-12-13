@@ -97,7 +97,7 @@ function LoginForm() {
         throw new Error(t.invalidCredentials);
       }
 
-      const callbackUrl = searchParams.get("callbackUrl") || "/";
+      const callbackUrl = searchParams.get("callbackUrl") || "/chat";
       router.push(callbackUrl);
     } catch (err) {
       setError((err as Error).message);

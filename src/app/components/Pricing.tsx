@@ -247,7 +247,7 @@ const Pricing = () => {
       return;
     }
     if (!sessionUser?.email) {
-      window.location.href = `/login?callbackUrl=${encodeURIComponent("/#prezzi")}`;
+      window.location.href = `/login?callbackUrl=${encodeURIComponent("/pricing")}`;
       return;
     }
     try {

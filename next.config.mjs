@@ -5,15 +5,8 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  async redirects() {
-    return [
-      {
-        source: "/pricing",
-        destination: "/#prezzi",
-        permanent: true,
-      },
-    ];
-  },
+  // /pricing è una pagina vera (src/app/pricing): serve a chi ha fatto
+  // l'accesso, che non vede più la home. Niente redirect verso /#prezzi.
   experimental: {
     optimizePackageImports: [
       "framer-motion",

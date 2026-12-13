@@ -125,7 +125,7 @@ export default function RegisterPage() {
         });
 
         if (!signInError) {
-          router.push('/');
+          router.push('/chat');
         } else {
           router.push('/login?registered=true');
         }

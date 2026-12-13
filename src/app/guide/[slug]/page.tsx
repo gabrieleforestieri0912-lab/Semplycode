@@ -48,7 +48,7 @@ const guides: Record<string, { it: Guide; en: Guide }> = {
       resources: [
         { label: "Prova subito nell’editor → #demo", href: "/#demo" },
         { label: "Area dropzone → #importa-file", href: "/#importa-file" },
-        { label: "Limiti per piano → #prezzi", href: "/#prezzi" },
+        { label: "Limiti per piano → #prezzi", href: "/pricing" },
         { label: "Docs CodeMirror 6", href: "https://codemirror.net/", external: true },
       ],
       cta: "Apri Chat AI e incolla il tuo snippet",
@@ -80,7 +80,7 @@ const guides: Record<string, { it: Guide; en: Guide }> = {
       resources: [
         { label: "Try the editor → #demo", href: "/#demo" },
         { label: "Dropzone → #importa-file", href: "/#importa-file" },
-        { label: "Plan limits → #prezzi", href: "/#prezzi" },
+        { label: "Plan limits → #prezzi", href: "/pricing" },
         { label: "CodeMirror 6 Docs", href: "https://codemirror.net/", external: true },
       ],
       cta: "Open Chat AI and paste your snippet",

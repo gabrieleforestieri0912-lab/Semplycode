@@ -216,7 +216,7 @@ export default function QuotaBadge({ className = "" }: QuotaBadgeProps) {
             stats.plan !== "pro" &&
             tone !== "ok" && (
               <Link
-                href="/#prezzi"
+                href="/pricing"
                 className="mt-4 flex h-9 items-center justify-center rounded-md bg-emerald-400 text-sm font-medium text-[#04261a] hover:bg-emerald-300 transition-colors"
               >
                 {t.upgrade}

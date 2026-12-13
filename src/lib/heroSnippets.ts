@@ -1,8 +1,7 @@
 /**
- * File di codice mostrati sullo sfondo della hero.
- * Sono funzioni complete e corrette (salvo il bug voluto in `media.py`),
- * una per linguaggio. Righe ≤ 41 caratteri: i pannelli sono larghi ~320 px.
- * Indentazione con spazi; il Go usa 2 spazi al posto del tab per lo stesso motivo.
+ * Codice mostrato sullo sfondo della hero: un file per linguaggio, completo
+ * e corretto (niente bug, niente funzioni o import mancanti).
+ * Indentazione con spazi; il Go usa 2 spazi al posto del tab.
  */
 
 export type HeroLang = 'ts' | 'py' | 'go' | 'rust' | 'sql' | 'java' | 'php' | 'cs';
@@ -11,15 +10,15 @@ export type HeroSnippet = {
   file: string;
   lang: HeroLang;
   code: string;
-  /** Un problema evidenziato come in un editor: ondina rossa + nota. */
-  issue?: { line: number; match: string; note: { it: string; en: string } };
 };
 
 export const HERO_SNIPPETS: HeroSnippet[] = [
   {
     file: 'useDebounce.ts',
     lang: 'ts',
-    code: `export function useDebounce<T>(v: T) {
+    code: `import { useEffect, useState } from "react";
+
+export function useDebounce<T>(v: T) {
   const [out, setOut] = useState(v);
   useEffect(() => {
     const t = setTimeout(setOut, 300, v);
@@ -35,15 +34,9 @@ export const HERO_SNIPPETS: HeroSnippet[] = [
 
 def media_voti(studenti):
     voti = [s["voto"] for s in studenti]
+    if not voti:
+        return None
     return round(mean(voti), 1)`,
-    issue: {
-      line: 5,
-      match: 'mean(voti)',
-      note: {
-        it: 'lista vuota: StatisticsError',
-        en: 'empty list: StatisticsError',
-      },
-    },
   },
   {
     file: 'report.sql',
@@ -77,7 +70,12 @@ LIMIT 10;`,
     wg.Add(1)
     go func() {
       defer wg.Done()
-      out[i] = status(u)
+      res, err := http.Get(u)
+      if err != nil {
+        return
+      }
+      defer res.Body.Close()
+      out[i] = res.StatusCode
     }()
   }
   wg.Wait()
@@ -87,12 +85,16 @@ LIMIT 10;`,
   {
     file: 'Carrello.java',
     lang: 'java',
-    code: `record Item(String nome, double prezzo) {}
+    code: `import java.util.List;
 
-double totale(List<Item> carrello) {
-  return carrello.stream()
-      .mapToDouble(Item::prezzo)
-      .sum();
+record Item(String nome, double prezzo) {}
+
+class Carrello {
+  static double totale(List<Item> items) {
+    return items.stream()
+        .mapToDouble(Item::prezzo)
+        .sum();
+  }
 }`,
   },
   {

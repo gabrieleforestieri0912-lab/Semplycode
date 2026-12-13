@@ -60,6 +60,14 @@ export const RELEASES: Release[] = [
       ],
       added: [
         {
+          it: 'Dashboard nuova, costruita sulle tue chat: errori più frequenti con un consiglio per ciascuno, gravità, linguaggi, modalità, orari, attività dell’ultimo anno e andamento degli errori rispetto al mese scorso',
+          en: 'New dashboard built from your chats: most common errors with a tip for each, severity, languages, modes, hours, last year of activity and error trend vs last month',
+        },
+        {
+          it: 'Pagina /pricing con i piani, raggiungibile anche dopo l’accesso',
+          en: '/pricing page with the plans, reachable after signing in too',
+        },
+        {
           it: 'Barra dei crediti nella chat: una minimappa in cui ogni riga è un’analisi, con il dettaglio di crediti, analisi rimaste e azzeramento',
           en: 'Credit bar in the chat: a minimap where each line is one analysis, with details on credits, analyses left and reset date',
         },
@@ -81,6 +89,18 @@ export const RELEASES: Release[] = [
         },
       ],
       changed: [
+        {
+          it: 'Dopo l’accesso si resta nel workspace: home, login e registrazione portano alla chat, e la barra mostra i link del workspace',
+          en: 'After signing in you stay in the workspace: home, login and sign-up lead to the chat, and the bar shows workspace links',
+        },
+        {
+          it: 'Nuovo avatar della chat demo: le graffe del marchio, con un cursore che lampeggia mentre l’AI scrive',
+          en: 'New demo chat avatar: the brand braces, with a caret that blinks while the AI is writing',
+        },
+        {
+          it: 'Il codice sullo sfondo della home è tutto corretto: niente bug, import o funzioni mancanti',
+          en: 'The code in the home background is all correct: no bugs, missing imports or functions',
+        },
         {
           it: 'Privacy policy riscritta: cosa salviamo e per quanto, quali fornitori trattano i dati, e l’impegno a non vendere il codice né usarlo per addestrare modelli',
           en: 'Privacy policy rewritten: what we store and for how long, which providers process data, and the commitment not to sell your code or use it to train models',

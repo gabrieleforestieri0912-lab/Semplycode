@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, X, User, LogOut, Settings, BarChart3, Code2, Bookmark } from "lucide-react";
+import { Menu, X, User, LogOut, Settings, Code2, Bookmark } from "lucide-react";
 import { useSupabaseSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/context/LanguageContext";
@@ -24,6 +24,7 @@ const itDict = {
   userFallback: "Utente",
   menuLabel: "Apri o chiudi il menu",
   accountLabel: "Menu account",
+  guide: "Guida",
 } as const;
 
 const enDict: Record<keyof typeof itDict, string> = {
@@ -41,6 +42,7 @@ const enDict: Record<keyof typeof itDict, string> = {
   userFallback: "User",
   menuLabel: "Open or close the menu",
   accountLabel: "Account menu",
+  guide: "Guide",
 };
 
 const Navbar = () => {
@@ -98,12 +100,21 @@ const Navbar = () => {
     window.location.href = "/login";
   };
 
-  const navLinks = [
-    { href: "/#come-funziona", label: t.howItWorks },
-    { href: "/#funzionalita", label: t.features },
-    { href: "/#prezzi", label: t.pricing },
-    { href: "/#faq", label: t.faq },
-  ];
+  // Chi ha fatto l'accesso non torna alla home (il proxy lo manda in chat):
+  // la barra mostra i link del workspace invece delle sezioni della landing.
+  const navLinks = sessionUser
+    ? [
+        { href: "/dashboard", label: t.dashboard },
+        { href: "/notes", label: t.drawer },
+        { href: "/pricing", label: t.pricing },
+        { href: "/docs", label: t.guide },
+      ]
+    : [
+        { href: "/#come-funziona", label: t.howItWorks },
+        { href: "/#funzionalita", label: t.features },
+        { href: "/#prezzi", label: t.pricing },
+        { href: "/#faq", label: t.faq },
+      ];
 
   const avatarUrl: string | undefined = sessionUser?.user_metadata?.avatar_url || sessionUser?.user_metadata?.picture;
   const displayName: string = sessionUser?.user_metadata?.full_name || sessionUser?.user_metadata?.name || t.userFallback;
@@ -124,7 +135,7 @@ const Navbar = () => {
     <nav className="fixed inset-x-0 top-0 z-100 h-16 bg-page border-b border-rule">
       <div className="mx-auto flex h-full w-full max-w-7xl 2xl:max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Logo */}
-        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg">
+        <Link href={sessionUser ? "/chat" : "/"} className="flex shrink-0 items-center gap-2 rounded-lg">
           <img src="/semplycode.png" alt="" className="h-8 w-8 rounded-lg" />
           <span className="text-[17px] font-semibold tracking-tight text-ink">semplycode</span>
         </Link>
@@ -142,10 +153,6 @@ const Navbar = () => {
         <div className="flex items-center gap-2">
           {sessionUser ? (
             <>
-              <Link href="/dashboard" className={`hidden sm:inline-flex ${quietBtnClass}`}>
-                <BarChart3 size={16} strokeWidth={1.5} />
-                {t.dashboard}
-              </Link>
               <Link href="/chat" className={primaryBtnClass}>
                 {t.chat}
               </Link>
@@ -253,17 +260,9 @@ const Navbar = () => {
 
               {sessionUser ? (
                 <>
-                  <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className={mobileLinkClass}>
-                    <BarChart3 size={18} strokeWidth={1.5} className="text-muted" />
-                    {t.dashboard}
-                  </Link>
                   <Link href="/chat" onClick={() => setIsMobileMenuOpen(false)} className={mobileLinkClass}>
                     <Code2 size={18} strokeWidth={1.5} className="text-muted" />
                     {t.chat}
-                  </Link>
-                  <Link href="/notes" onClick={() => setIsMobileMenuOpen(false)} className={mobileLinkClass}>
-                    <Bookmark size={18} strokeWidth={1.5} className="text-muted" />
-                    {t.drawer}
                   </Link>
                   <Link href="/settings" onClick={() => setIsMobileMenuOpen(false)} className={mobileLinkClass}>
                     <Settings size={18} strokeWidth={1.5} className="text-muted" />

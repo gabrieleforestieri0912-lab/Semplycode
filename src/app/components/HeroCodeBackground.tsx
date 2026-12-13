@@ -5,7 +5,7 @@ import { HERO_SNIPPETS, type HeroLang, type HeroSnippet } from "@/lib/heroSnippe
 import s from "./HeroCodeBackground.module.css";
 
 type Kind = "kw" | "str" | "num" | "com" | "fn" | "type" | "plain";
-type Token = { text: string; kind: Kind; bug?: boolean };
+type Token = { text: string; kind: Kind };
 
 const KEYWORDS: Record<HeroLang, ReadonlySet<string>> = {
   ts: new Set(["export", "function", "const", "let", "return", "async", "await", "new", "typeof", "if", "else", "for", "of", "type", "import", "from", "true", "false", "null"]),
@@ -39,43 +39,17 @@ function tokenize(line: string, lang: HeroLang): Token[] {
   return out;
 }
 
-/** Spezza i token sul tratto [start, end) e lo marca come errore (ondina). */
-function markBug(tokens: Token[], start: number, end: number): Token[] {
-  const out: Token[] = [];
-  let pos = 0;
-  for (const t of tokens) {
-    const a = pos;
-    const b = pos + t.text.length;
-    pos = b;
-    if (b <= start || a >= end) {
-      out.push(t);
-      continue;
-    }
-    const cut1 = Math.max(start, a) - a;
-    const cut2 = Math.min(end, b) - a;
-    if (cut1 > 0) out.push({ ...t, text: t.text.slice(0, cut1) });
-    out.push({ ...t, text: t.text.slice(cut1, cut2), bug: true });
-    if (cut2 < t.text.length) out.push({ ...t, text: t.text.slice(cut2) });
-  }
-  return out;
-}
-
 function RawCode({ snippet }: { snippet: HeroSnippet }) {
   const lines = snippet.code.split("\n");
   return (
     <div className={s.code}>
       {lines.map((line, i) => {
         const no = i + 1;
-        let tokens = tokenize(line, snippet.lang);
-        const issue = snippet.issue?.line === no ? snippet.issue : null;
-        if (issue) {
-          const at = line.indexOf(issue.match);
-          if (at >= 0) tokens = markBug(tokens, at, at + issue.match.length);
-        }
+        const tokens = tokenize(line, snippet.lang);
         return (
           <div key={no} className={s.line}>
             {tokens.map((t, ti) => (
-              <span key={ti} className={`${s[t.kind]} ${t.bug ? s.bug : ""}`}>
+              <span key={ti} className={s[t.kind]}>
                 {t.text}
               </span>
             ))}

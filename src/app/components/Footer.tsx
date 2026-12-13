@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from "@/context/LanguageContext";
+import { useSupabaseSession } from "@/lib/auth";
 
 const Footer = () => {
   const { language } = useLanguage();
@@ -44,17 +45,27 @@ const Footer = () => {
     },
   }[language];
 
+  const { user } = useSupabaseSession();
   const link = "text-ink-2 hover:text-ink transition-colors";
-  const groups: { title: string; links: [string, string][] }[] = [
-    {
-      title: t.product,
-      links: [
+  // Chi ha fatto l'accesso non vede la home: link del workspace al posto delle sezioni.
+  const productLinks: [string, string][] = user
+    ? [
+        ["/chat", "Chat AI"],
+        ["/dashboard", "Dashboard"],
+        ["/pricing", t.pricing],
+        ["/docs#estensione", t.chromeExtension],
+      ]
+    : [
         ["/#come-funziona", t.howItWorks],
         ["/#funzionalita", t.features],
         ["/#demo", t.liveDemo],
         ["/#prezzi", t.pricing],
         ["/#estensione", t.chromeExtension],
-      ],
+      ];
+  const groups: { title: string; links: [string, string][] }[] = [
+    {
+      title: t.product,
+      links: productLinks,
     },
     {
       title: t.support,

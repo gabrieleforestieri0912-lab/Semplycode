@@ -8,8 +8,25 @@ const protectedPages = ['/chat', '/dashboard', '/settings', '/notes', '/extensio
 // cookie e bloccherebbe le richieste Bearer dell'estensione.
 const protectedApis = ['/api/checkout'];
 
+/** Pagine per chi non ha fatto l'accesso: chi è loggato va al workspace. */
+const guestOnlyPages = ['/', '/login', '/register'];
+
+function hasSessionCookie(request: NextRequest) {
+  return request.cookies.getAll().some((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token'));
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Home, login e registrazione: una volta fatto l'accesso si resta nel
+  // workspace. Senza cookie di sessione non serve chiedere a Supabase,
+  // così la home non rallenta per chi visita il sito.
+  if (guestOnlyPages.includes(pathname)) {
+    if (!hasSessionCookie(request)) return NextResponse.next();
+    const user = await getAuthenticatedUser(request);
+    if (user) return NextResponse.redirect(new URL('/chat', request.url));
+    return NextResponse.next();
+  }
 
   const sessionResponse = await updateSession(request);
   const user = await getAuthenticatedUser(request);
@@ -52,5 +69,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/chat/:path*', '/dashboard/:path*', '/settings/:path*', '/notes/:path*', '/extension-link/:path*', '/api/:path*'],
+  matcher: ['/', '/login', '/register', '/chat/:path*', '/dashboard/:path*', '/settings/:path*', '/notes/:path*', '/extension-link/:path*', '/api/:path*'],
 };

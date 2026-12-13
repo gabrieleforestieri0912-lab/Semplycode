@@ -339,9 +339,19 @@ html:not(.dark) .chat-shell [class*="placeholder:text-gray-600"]::placeholder { 
   animation: code-bg-fade-in 0.9s ease 0.25s both;
 }
 
+/* Cursore dell'avatar della demo: lampeggia solo mentre la risposta arriva. */
+@keyframes demo-caret-blink {
+  0%, 45% { opacity: 1; }
+  55%, 100% { opacity: 0; }
+}
+.demo-caret {
+  animation: demo-caret-blink 1s steps(1, end) infinite;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .code-float-line { animation: none; }
+  .demo-caret { animation: none; }
   .code-float-item { animation: none; opacity: 1; }
   html { scroll-behavior: auto; }
 }

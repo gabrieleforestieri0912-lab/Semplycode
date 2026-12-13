@@ -10,6 +10,8 @@ Home rinnovata, tema chiaro di default
 
 ### Aggiunto
 
+- Dashboard nuova, costruita sulle tue chat: errori più frequenti con un consiglio per ciascuno, gravità, linguaggi, modalità, orari, attività dell’ultimo anno e andamento degli errori rispetto al mese scorso
+- Pagina /pricing con i piani, raggiungibile anche dopo l’accesso
 - Barra dei crediti nella chat: una minimappa in cui ogni riga è un’analisi, con il dettaglio di crediti, analisi rimaste e azzeramento
 - Tutto il sito in inglese: privacy, termini, pagine 404 ed errore, titolo della scheda, messaggi della chat e degli errori, testi dell’export
 - Supporto per piano: le richieste da Starter arrivano con l’email dell’account per la risposta, quelle da Pro marcate come prioritarie
@@ -18,6 +20,9 @@ Home rinnovata, tema chiaro di default
 
 ### Modificato
 
+- Dopo l’accesso si resta nel workspace: home, login e registrazione portano alla chat, e la barra mostra i link del workspace
+- Nuovo avatar della chat demo: le graffe del marchio, con un cursore che lampeggia mentre l’AI scrive
+- Il codice sullo sfondo della home è tutto corretto: niente bug, import o funzioni mancanti
 - Privacy policy riscritta: cosa salviamo e per quanto, quali fornitori trattano i dati, e l’impegno a non vendere il codice né usarlo per addestrare modelli
 - Barra di navigazione fissa in alto, senza animazioni
 - Sezioni della home riscritte: testi concreti, niente sfumature, bagliori o etichette in maiuscolo, contrasto leggibile sia in chiaro sia in scuro
