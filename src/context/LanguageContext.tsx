@@ -22,6 +22,15 @@ function detectBrowserLanguage(): 'it' | 'en' {
   return 'en';
 }
 
+/**
+ * La lingua va anche in un cookie, così le API possono rispondere con
+ * messaggi nella stessa lingua dell'interfaccia (vedi lib/serverLang.ts).
+ */
+function syncLang(lang: 'it' | 'en') {
+  document.documentElement.lang = lang;
+  document.cookie = `ui-lang=${lang}; path=/; max-age=31536000; samesite=lax`;
+}
+
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
   const [language, setLanguage] = useState<'it' | 'en'>('it');
 
@@ -29,13 +38,14 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     const savedLang = localStorage.getItem('language');
     if (savedLang === 'en' || savedLang === 'it') {
       // Preferenza salvata dall'utente: ha priorità assoluta
-      setLanguage(savedLang);
-      document.documentElement.lang = savedLang;
+      // localStorage esiste solo nel browser: va letto dopo il mount.
+      setLanguage(savedLang); // eslint-disable-line react-hooks/set-state-in-effect
+      syncLang(savedLang);
     } else {
       // Prima visita: rileva automaticamente la lingua del browser
       const detected = detectBrowserLanguage();
       setLanguage(detected);
-      document.documentElement.lang = detected;
+      syncLang(detected);
       // Non salvare in localStorage: così se l'utente cambia browser lang
       // viene sempre rispettata finché non fa una scelta esplicita.
     }
@@ -44,7 +54,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
   const toggleLanguage = (lang: 'it' | 'en') => {
     setLanguage(lang);
     localStorage.setItem('language', lang);
-    document.documentElement.lang = lang;
+    syncLang(lang);
   };
 
   return (

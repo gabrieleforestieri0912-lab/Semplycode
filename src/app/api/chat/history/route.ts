@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { tr } from '@/lib/serverLang';
 import { getAuthUser } from '@/lib/api-auth';
 import {
   findChatsByUserId,
@@ -77,7 +78,7 @@ export async function POST(req: NextRequest) {
         resolvedTitle = await generateChatTitleWithAI(firstUserMessage);
       }
       if (!resolvedTitle) {
-        resolvedTitle = fallbackChatTitle(firstUserMessage);
+        resolvedTitle = fallbackChatTitle(firstUserMessage, tr(req, 'Nuova chat', 'New chat'));
       }
 
       chat = await createChat({

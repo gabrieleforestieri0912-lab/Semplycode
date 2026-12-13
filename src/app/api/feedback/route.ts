@@ -5,6 +5,7 @@ import { getAuthUser } from '@/lib/api-auth';
 import { findUserByEmail } from '@/lib/supabase/db';
 import { clientIp } from '@/lib/clientIp';
 import { supportTier, type SupportTier } from '@/lib/support';
+import { tr } from '@/lib/serverLang';
 
 let resend: Resend | undefined;
 if (process.env.RESEND_API_KEY) {
@@ -50,27 +51,27 @@ export async function POST(req: NextRequest) {
     const cleanMessage = (message || '').trim().slice(0, 5000);
 
     if (!cleanName || !cleanEmail || !cleanMessage) {
-      return NextResponse.json({ error: 'Nome, email e messaggio sono obbligatori.' }, { status: 400 });
+      return NextResponse.json({ error: tr(req, 'Nome, email e messaggio sono obbligatori.', 'Name, email and message are required.') }, { status: 400 });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      return NextResponse.json({ error: 'Email non valida.' }, { status: 400 });
+      return NextResponse.json({ error: tr(req, 'Email non valida.', 'Invalid email.') }, { status: 400 });
     }
     if (!CATEGORIES.has(cleanCategory)) {
-      return NextResponse.json({ error: 'Categoria non valida.' }, { status: 400 });
+      return NextResponse.json({ error: tr(req, 'Categoria non valida.', 'Invalid category.') }, { status: 400 });
     }
 
     const rlKey = authUser ? `feedback:user:${authUser.email}` : `feedback:${clientIp(req)}`;
     const rl = await rateOnce(rlKey, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX);
     if (!rl.allowed) {
       return NextResponse.json(
-        { error: 'Troppi feedback inviati. Riprova più tardi.', remaining: rl.remaining, reset: rl.reset },
+        { error: tr(req, 'Troppi feedback inviati. Riprova più tardi.', 'Too many messages sent. Try again later.'), remaining: rl.remaining, reset: rl.reset },
         { status: 429 }
       );
     }
 
     if (!resend) {
       console.error('feedback error: RESEND_API_KEY mancante');
-      return NextResponse.json({ error: 'Servizio email non configurato.', fallback: true }, { status: 503 });
+      return NextResponse.json({ error: tr(req, 'Servizio email non configurato.', 'The email service isn\'t configured.'), fallback: true }, { status: 503 });
     }
 
     const { error } = await resend.emails.send({
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
 
     if (error) {
       console.error('feedback resend error:', error);
-      return NextResponse.json({ error: 'Invio non riuscito. Riprova più tardi.', fallback: true }, { status: 502 });
+      return NextResponse.json({ error: tr(req, 'Invio non riuscito. Riprova più tardi.', 'Sending failed. Try again later.'), fallback: true }, { status: 502 });
     }
 
     return NextResponse.json({ ok: true, tier });
@@ -105,7 +106,7 @@ export async function POST(req: NextRequest) {
     console.error('feedback error:', error);
     return NextResponse.json(
       {
-        error: 'Errore interno del server',
+        error: tr(req, 'Errore interno del server', 'Internal server error'),
         details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined,
       },
       { status: 500 }

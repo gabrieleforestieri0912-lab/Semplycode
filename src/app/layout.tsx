@@ -10,6 +10,7 @@ import Analytics from "@/app/components/Analytics";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import StructuredData from "@/app/components/StructuredData";
+import DocumentTitle from "@/app/components/DocumentTitle";
 
 const inter = Inter({
   variable: "--font-display",
@@ -151,6 +152,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <ThemeProvider>
           <LanguageProvider>
+            <DocumentTitle />
             <AuthProvider>
             <MotionConfig reducedMotion="user">
             <StyledJsxRegistry>

@@ -38,6 +38,14 @@ export const RELEASES: Release[] = [
     changes: {
       fixed: [
         {
+          it: 'I titoli delle chat seguono la lingua del primo messaggio invece di essere sempre in italiano',
+          en: 'Chat titles follow the language of the first message instead of always being in Italian',
+        },
+        {
+          it: 'I messaggi sui limiti della chat riportano i crediti reali (prima promettevano 10 analisi al giorno)',
+          en: 'Chat limit messages show the real credits (they used to promise 10 analyses a day)',
+        },
+        {
           it: 'La home si apre sempre in tema chiaro, a meno che tu non abbia scelto lo scuro nelle impostazioni: prima, dopo aver usato la chat, restava scura',
           en: 'The home page always opens in the light theme unless you picked dark in settings: before, it stayed dark after using the chat',
         },
@@ -51,6 +59,10 @@ export const RELEASES: Release[] = [
         },
       ],
       added: [
+        {
+          it: 'Tutto il sito in inglese: privacy, termini, pagine 404 ed errore, titolo della scheda, messaggi della chat e degli errori, testi dell’export',
+          en: 'The whole site in English: privacy, terms, 404 and error pages, tab title, chat and error messages, export text',
+        },
         {
           it: 'Supporto per piano: le richieste da Starter arrivano con l’email dell’account per la risposta, quelle da Pro marcate come prioritarie',
           en: 'Support by plan: Starter requests come with the account email for replies, Pro requests arrive marked as priority',

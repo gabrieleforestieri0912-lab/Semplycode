@@ -449,7 +449,7 @@ const DemoSection = () => {
       emptyBodyA: "Incolla un frammento di codice nell'editor per ricevere errori, spiegazione e correzione.",
       analyzingStatus: "Analisi del codice in corso…",
       creditsOut: "Crediti esauriti",
-      limitGuestMsg: "Hai esaurito le analisi ospite. Crea un account gratuito per 10 analisi al giorno.",
+      limitGuestMsg: "Hai finito i crediti di oggi da ospite. Crea un account gratuito per continuare.",
       limitPlanMsg: "Hai esaurito i token mensili. Fai l'upgrade per continuare ad analizzare.",
       createAccount: "Crea account gratuito",
       seePlans: "Vedi i piani",
@@ -469,7 +469,7 @@ const DemoSection = () => {
       hintB: "Shift+Enter per andare a capo",
       hintC: "L'AI ha sempre il contesto del codice corrente",
       tryChat: "Apri la chat completa",
-      freeExtra: "\n\nCrea un account gratuito su semplycode per 10 analisi al giorno.",
+      freeExtra: "\n\nCrea un account gratuito su Semplycode per continuare.",
     },
     en: {
       title: "Try it without signing up",
@@ -483,7 +483,7 @@ const DemoSection = () => {
       emptyBodyA: "Paste a code snippet into the editor to get the errors, an explanation and the fix.",
       analyzingStatus: "Analyzing code…",
       creditsOut: "Credits exhausted",
-      limitGuestMsg: "You've used all guest analyses. Create a free account for 10 analyses a day.",
+      limitGuestMsg: "You've used today's guest credits. Create a free account to keep going.",
       limitPlanMsg: "You've used all monthly tokens. Upgrade to keep analyzing.",
       createAccount: "Create free account",
       seePlans: "See plans",
@@ -503,7 +503,7 @@ const DemoSection = () => {
       hintB: "Shift+Enter for a new line",
       hintC: "The AI always has the current code context",
       tryChat: "Open the full chat",
-      freeExtra: "\n\nCreate a free semplycode account for 10 analyses a day.",
+      freeExtra: "\n\nCreate a free Semplycode account to keep going.",
     },
   }[uiLang];
   const [code, setCode] = useState(DEMO_SAMPLE_CODE);

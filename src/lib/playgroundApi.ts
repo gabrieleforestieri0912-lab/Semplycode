@@ -1,3 +1,5 @@
+import { ui } from '@/lib/uiLang';
+
 export interface ChatMessage {
   role: string;
   content: string;
@@ -19,7 +21,7 @@ export async function postChat(messages: ChatMessage[]): Promise<Record<string, 
   const data = await response.json();
 
   if (!response.ok) {
-    const err = new Error(data.error || 'Errore API') as ApiError;
+    const err = new Error(data.error || ui('Errore API', 'API error')) as ApiError;
     err.status = response.status;
     err.code = data.code;
     err.remainingTokens = data.remainingTokens;
@@ -48,7 +50,7 @@ export async function postChatStream(
 
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
-      onError(data.error || `Errore ${response.status}`, data.code);
+      onError(data.error || `${ui('Errore', 'Error')} ${response.status}`, data.code);
       return controller;
     }
 
@@ -129,7 +131,7 @@ export async function postChatStream(
     onDone(fullContent);
   } catch (err) {
     if ((err as Error).name === 'AbortError') return controller;
-    onError((err as Error).message || 'Errore di streaming');
+    onError((err as Error).message || ui('Errore di streaming', 'Streaming error'));
   }
 
   return controller;
@@ -140,10 +142,10 @@ export function formatApiError(error: ApiError): string {
     return error.message;
   }
   if (error?.code === 'AI_ERROR' || error?.status === 500) {
-    return 'Motore AI non disponibile. Verifica la configurazione o riprova.';
+    return ui('Il motore AI non risponde. Riprova tra poco.', "The AI engine isn't responding. Try again shortly.");
   }
   if (error?.status === 401) {
-    return 'Sessione scaduta. Ricarica la pagina.';
+    return ui('Sessione scaduta. Ricarica la pagina.', 'Session expired. Reload the page.');
   }
-  return error?.message || "Errore di comunicazione con l'AI.";
+  return error?.message || ui("Errore di comunicazione con l'AI.", 'Could not reach the AI.');
 }

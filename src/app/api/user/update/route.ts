@@ -2,17 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { updateUser } from '@/lib/supabase/db';
 import { getVerifiedEmail } from '@/lib/supabase/server';
 import { findUserByEmail } from '@/lib/supabase/db';
+import { tr } from '@/lib/serverLang';
 
 export async function POST(req: NextRequest) {
   try {
     const email = await getVerifiedEmail();
     if (!email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: tr(req, 'Non autenticato', 'Unauthorized') }, { status: 401 });
     }
 
     const { firstName, lastName } = await req.json();
     if (!firstName?.trim() || !lastName?.trim()) {
-      return NextResponse.json({ error: 'Nome e cognome sono obbligatori.' }, { status: 400 });
+      return NextResponse.json({ error: tr(req, 'Nome e cognome sono obbligatori.', 'First and last name are required.') }, { status: 400 });
     }
 
     const user = await updateUser(email, {
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'Utente non trovato.' }, { status: 404 });
+      return NextResponse.json({ error: tr(req, 'Utente non trovato.', 'User not found.') }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -35,6 +36,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error('Update User Error:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: tr(req, 'Errore interno del server', 'Internal Server Error') }, { status: 500 });
   }
 }

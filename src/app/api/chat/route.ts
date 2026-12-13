@@ -14,6 +14,7 @@ import {
 } from '@/lib/tokenBudget';
 import { getPlanLimits, isAnalysisAllowed } from '@/lib/planLimits';
 import { clientIp } from '@/lib/clientIp';
+import { tr } from '@/lib/serverLang';
 
 const GUEST_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -92,7 +93,11 @@ export async function POST(req: NextRequest) {
       if (exceeded) {
         return new Response(
           JSON.stringify({
-            error: `Input troppo lungo per il piano Ospite (max ${exceeded.maxTotalChars.toLocaleString('it-IT')} caratteri). Registrati gratuitamente per limiti più alti.`,
+            error: tr(
+              req,
+              `Input troppo lungo per il piano Ospite (max ${exceeded.maxTotalChars.toLocaleString('it-IT')} caratteri). Registrati gratis per limiti più alti.`,
+              `Input too long for the Guest plan (max ${exceeded.maxTotalChars.toLocaleString('en-US')} characters). Sign up for free for higher limits.`,
+            ),
             code: 'PLAN_LIMIT',
           }),
           { status: 429, headers: { 'content-type': 'application/json' } },
@@ -101,7 +106,11 @@ export async function POST(req: NextRequest) {
       if (!isAnalysisAllowed('guest', analysisType)) {
         return new Response(
           JSON.stringify({
-            error: `Il tipo di analisi "${analysisType}" non è disponibile per il piano Ospite. Registrati per sbloccare più tipi.`,
+            error: tr(
+              req,
+              `La modalità "${analysisType}" non è disponibile per il piano Ospite. Registrati per sbloccare più modalità.`,
+              `The "${analysisType}" mode isn't available on the Guest plan. Sign up to unlock more modes.`,
+            ),
             code: 'PLAN_LIMIT',
           }),
           { status: 403, headers: { 'content-type': 'application/json' } },
@@ -121,7 +130,11 @@ export async function POST(req: NextRequest) {
       if (!rl.allowed || inputTokens >= rl.remaining) {
         return new Response(
           JSON.stringify({
-            error: 'Hai esaurito i token giornalieri ospite. Crea un account gratuito per più capacità mensile.',
+            error: tr(
+              req,
+              'Hai finito i crediti di oggi da ospite. Crea un account gratuito per continuare.',
+              "You've used today's guest credits. Create a free account to keep going.",
+            ),
             code: 'GUEST_LIMIT',
             remainingTokens: Math.max(0, rl.remaining - inputTokens),
           }),
@@ -131,7 +144,7 @@ export async function POST(req: NextRequest) {
     } else {
       const user = await findUserByEmail(email);
       if (!user) {
-        return new Response(JSON.stringify({ error: 'Utente non trovato.' }), {
+        return new Response(JSON.stringify({ error: tr(req, 'Utente non trovato.', 'User not found.') }), {
           status: 404,
           headers: { 'content-type': 'application/json' },
         });
@@ -143,7 +156,11 @@ export async function POST(req: NextRequest) {
       if (!isAnalysisAllowed(plan, analysisType)) {
         return new Response(
           JSON.stringify({
-            error: `Il tipo di analisi "${analysisType}" richiede il piano Pro o superiore. Il tuo piano attuale (${plan}) consente solo: ${(limits.allowedAnalysisTypes as string[]).join(', ')}.`,
+            error: tr(
+              req,
+              `La modalità "${analysisType}" richiede il piano Pro. Il tuo piano (${plan}) consente: ${(limits.allowedAnalysisTypes as string[]).join(', ')}.`,
+              `The "${analysisType}" mode requires the Pro plan. Your plan (${plan}) allows: ${(limits.allowedAnalysisTypes as string[]).join(', ')}.`,
+            ),
             code: 'PLAN_LIMIT',
           }),
           { status: 403, headers: { 'content-type': 'application/json' } },
@@ -154,7 +171,11 @@ export async function POST(req: NextRequest) {
       if (exceeded) {
         return new Response(
           JSON.stringify({
-            error: `Input troppo lungo per il piano ${plan} (max ${exceeded.maxTotalChars.toLocaleString('it-IT')} caratteri). Passa a un piano superiore.`,
+            error: tr(
+              req,
+              `Input troppo lungo per il piano ${plan} (max ${exceeded.maxTotalChars.toLocaleString('it-IT')} caratteri). Passa a un piano superiore.`,
+              `Input too long for the ${plan} plan (max ${exceeded.maxTotalChars.toLocaleString('en-US')} characters). Move to a higher plan.`,
+            ),
             code: 'PLAN_LIMIT',
           }),
           { status: 429, headers: { 'content-type': 'application/json' } },
@@ -177,10 +198,15 @@ export async function POST(req: NextRequest) {
         if (inputTokens >= remaining) {
           return new Response(
             JSON.stringify({
-              error:
+              error: tr(
+                req,
                 plan === 'free'
-                  ? `Hai esaurito i token mensili del piano Free. Passa a Starter o Pro per continuare.`
-                  : `Hai esaurito i token mensili del tuo piano (${plan}). Effettua l'upgrade per più capacità.`,
+                  ? 'Hai finito i crediti del mese del piano Free. Passa a Starter o Pro per continuare.'
+                  : `Hai finito i crediti del mese del tuo piano (${plan}). Passa a un piano superiore per continuare.`,
+                plan === 'free'
+                  ? "You've used this month's Free plan credits. Move to Starter or Pro to keep going."
+                  : `You've used this month's credits on your plan (${plan}). Move to a higher plan to keep going.`,
+              ),
               code: 'PLAN_LIMIT',
               remainingTokens: 0,
             }),
@@ -234,7 +260,7 @@ export async function POST(req: NextRequest) {
         console.error('AI Provider error:', error);
         return new Response(
           JSON.stringify({
-            error: error instanceof Error ? error.message : 'Impossibile contattare il motore AI. Verifica la configurazione o riprova più tardi.',
+            error: tr(req, 'Il motore AI non risponde. Riprova tra poco.', "The AI engine isn't responding. Try again shortly."),
             code: 'AI_ERROR',
           }),
           { status: 500, headers: { 'content-type': 'application/json' } },
@@ -289,7 +315,7 @@ export async function POST(req: NextRequest) {
       console.error('AI Provider stream error:', error);
       return new Response(
         JSON.stringify({
-          error: error instanceof Error ? error.message : 'Impossibile contattare il motore AI. Verifica la configurazione o riprova più tardi.',
+          error: tr(req, 'Il motore AI non risponde. Riprova tra poco.', "The AI engine isn't responding. Try again shortly."),
           code: 'AI_ERROR',
         }),
         { status: 500, headers: { 'content-type': 'application/json' } },
@@ -299,7 +325,7 @@ export async function POST(req: NextRequest) {
     console.error('API Error:', error);
     return new Response(
       JSON.stringify({
-        error: 'Impossibile contattare il motore AI. Verifica la configurazione o riprova più tardi.',
+        error: tr(req, 'Il motore AI non risponde. Riprova tra poco.', "The AI engine isn't responding. Try again shortly."),
         code: 'AI_ERROR',
       }),
       { status: 500, headers: { 'content-type': 'application/json' } },

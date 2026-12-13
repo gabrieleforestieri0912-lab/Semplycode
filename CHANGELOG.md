@@ -10,6 +10,7 @@ Home rinnovata, tema chiaro di default
 
 ### Aggiunto
 
+- Tutto il sito in inglese: privacy, termini, pagine 404 ed errore, titolo della scheda, messaggi della chat e degli errori, testi dell’export
 - Supporto per piano: le richieste da Starter arrivano con l’email dell’account per la risposta, quelle da Pro marcate come prioritarie
 - Link “Contatta il supporto” nelle Impostazioni e sezione Supporto nella guida
 
@@ -23,6 +24,8 @@ Home rinnovata, tema chiaro di default
 
 ### Corretto
 
+- I titoli delle chat seguono la lingua del primo messaggio invece di essere sempre in italiano
+- I messaggi sui limiti della chat riportano i crediti reali (prima promettevano 10 analisi al giorno)
 - La home si apre sempre in tema chiaro, a meno che tu non abbia scelto lo scuro nelle impostazioni: prima, dopo aver usato la chat, restava scura
 - Prezzi, FAQ e sezioni della home riportano i limiti reali dei piani (ospiti: circa 6 analisi al giorno, non 3; file e ZIP per piano)
 - Il menu account non mostra più il badge Pro a chi non ha il piano Pro

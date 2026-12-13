@@ -1,5 +1,7 @@
 "use client";
 
+import { ui } from "@/lib/uiLang";
+
 /**
  * Smart merge tra codice editor (oldCode) e suggerimento AI (suggested).
  * Problema originale: l'AI restituisce spesso solo un frammento (es. una
@@ -171,18 +173,18 @@ export function mergeSuggestion(oldCode: string, suggested: string): MergeResult
     return { mode: "full", merged: sugN, patchedBlocks: [], safe: true, note: "Editor vuoto: inserimento diretto." };
   }
   if (oldTrim === sugTrim) {
-    return { mode: "already-applied", merged: oldN, patchedBlocks: [], safe: true, note: "Codice già identico." };
+    return { mode: "already-applied", merged: oldN, patchedBlocks: [], safe: true, note: ui("Codice già identico.", "The code is already identical.") };
   }
   // Suggerimento già contenuto nell'editor -> niente da fare.
   if (oldN.includes(sugTrim) || oldTrim.includes(sugTrim)) {
-    return { mode: "already-applied", merged: oldN, patchedBlocks: [], safe: true, note: "Frammento già presente nel codice." };
+    return { mode: "already-applied", merged: oldN, patchedBlocks: [], safe: true, note: ui("Frammento già presente nel codice.", "This snippet is already in the code.") };
   }
 
   const oldLines = oldN.split("\n").length;
   const sugLines = sugN.split("\n").length;
 
   if (looksLikeFullFile(oldLines, sugLines)) {
-    return { mode: "full", merged: sugN, patchedBlocks: [], safe: true, note: "Il suggerimento sembra il file completo." };
+    return { mode: "full", merged: sugN, patchedBlocks: [], safe: true, note: ui("Il suggerimento sembra il file completo.", "The suggestion looks like the whole file.") };
   }
 
   // Tentativo patch chirurgica per blocchi nominati.
@@ -205,8 +207,8 @@ export function mergeSuggestion(oldCode: string, suggested: string): MergeResult
       const missing = sugBlocks.filter((b) => !patchedNames.includes(b.name));
       const note =
         missing.length === 0
-          ? `Patch applicata ai blocchi: ${patchedNames.join(", ")}. Il resto del file è intatto.`
-          : `Patch parziale (${patchedNames.join(", ")}). Non trovati: ${missing.map((b) => b.name).join(", ")}.`;
+          ? ui(`Patch applicata ai blocchi: ${patchedNames.join(", ")}. Il resto del file è intatto.`, `Patch applied to: ${patchedNames.join(", ")}. The rest of the file is unchanged.`)
+          : ui(`Patch parziale (${patchedNames.join(", ")}). Non trovati: ${missing.map((b) => b.name).join(", ")}.`, `Partial patch (${patchedNames.join(", ")}). Not found: ${missing.map((b) => b.name).join(", ")}.`);
       return { mode: "patch", merged: patched, patchedBlocks: patchedNames, safe: true, note };
     }
   }
@@ -220,7 +222,7 @@ export function mergeSuggestion(oldCode: string, suggested: string): MergeResult
       merged: fuzzy,
       patchedBlocks: [],
       safe: true,
-      note: "Patch applicata per ancoraggio di righe corrispondenti. Il resto del file è intatto.",
+      note: ui("Patch applicata per ancoraggio di righe corrispondenti. Il resto del file è intatto.", "Patch applied by matching lines. The rest of the file is unchanged."),
     };
   }
 
@@ -229,9 +231,12 @@ export function mergeSuggestion(oldCode: string, suggested: string): MergeResult
     merged: oldN,
     patchedBlocks: [],
     safe: false,
-    note:
+    note: ui(
       "Il suggerimento è un frammento e non è stato trovato il punto esatto nel file. " +
-      "Sostituirlo cancellerebbe il resto del codice: controlla l'anteprima o copia il codice.",
+        "Sostituirlo cancellerebbe il resto del codice: controlla l'anteprima o copia il codice.",
+      "The suggestion is a fragment and its exact place in the file wasn't found. " +
+        "Replacing the file would delete the rest of the code: check the preview or copy the code.",
+    ),
   };
 }
 

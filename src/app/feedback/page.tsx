@@ -183,7 +183,7 @@ export default function FeedbackPage() {
         setViaMailto(false);
         setSubmitted(true);
       } else if (res.status === 429) {
-        setSendError(data.error || 'Troppi tentativi. Riprova più tardi.');
+        setSendError(data.error || (language === 'en' ? 'Too many attempts. Try again later.' : 'Troppi tentativi. Riprova più tardi.'));
       } else {
         // Servizio email non disponibile: ripiega sul client email.
         openMailtoFallback();

@@ -2,18 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { findUserByEmail, createUser } from '@/lib/supabase/db';
 import bcrypt from 'bcryptjs';
+import { tr } from '@/lib/serverLang';
 
 export async function POST(req: NextRequest) {
   try {
     const { firstName, lastName, email, password } = await req.json();
 
     if (!firstName || !lastName || !email || !password) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+      return NextResponse.json({ error: tr(req, 'Campi obbligatori mancanti', 'Missing required fields') }, { status: 400 });
     }
 
     const existingUser = await findUserByEmail(email.toLowerCase().trim());
     if (existingUser) {
-      return NextResponse.json({ error: 'User with this email already exists' }, { status: 409 });
+      return NextResponse.json({ error: tr(req, 'Esiste già un utente con questa email', 'User with this email already exists') }, { status: 409 });
     }
 
     const forwardedHost = req.headers.get('x-forwarded-host');
@@ -51,13 +52,13 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({
-      message: 'Registrazione avvenuta! Controlla la tua email per confermare l\'account.',
+      message: tr(req, "Registrazione completata. Controlla la tua email per confermare l'account.", 'Sign-up complete. Check your email to confirm your account.'),
       needsEmailConfirmation: true,
       user: { firstName: newUser.first_name, lastName: newUser.last_name, email: newUser.email },
     }, { status: 201 });
   } catch (error) {
     console.error('Registration API Error:', error);
     const err = error as Error;
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: tr(req, 'Registrazione non riuscita, riprova.', 'Sign-up failed, try again.') }, { status: 500 });
   }
 }

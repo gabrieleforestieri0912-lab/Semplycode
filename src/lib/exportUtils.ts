@@ -1,3 +1,4 @@
+import { ui, uiLang } from '@/lib/uiLang';
 export interface CodeBlockResult {
   code: string;
   language: string;
@@ -164,7 +165,7 @@ export function extractCodeFromChat(
   }
 
   return {
-    code: '// Nessun blocco di codice trovato nella chat.',
+    code: ui('// Nessun blocco di codice trovato nella chat.', '// No code block found in the chat.'),
     language: 'javascript',
     extension: 'js',
   };
@@ -177,19 +178,19 @@ export function formatFullChatToMarkdown(
   title: string,
   messages: Array<{ role: string; content: string }>
 ): string {
-  const dateStr = new Date().toLocaleString('it-IT', {
+  const dateStr = new Date().toLocaleString(uiLang() === 'en' ? 'en-GB' : 'it-IT', {
     dateStyle: 'long',
     timeStyle: 'short',
   });
 
-  let md = `# ${title || 'Conversazione Semplycode AI'}\n`;
-  md += `*Data di esportazione: ${dateStr}*\n`;
-  md += `*Generato con [Semplycode AI](https://semplycode.com)*\n\n`;
+  let md = `# ${title || ui('Conversazione Semplycode', 'Semplycode conversation')}\n`;
+  md += `*${ui('Esportata il', 'Exported on')} ${dateStr}*\n`;
+  md += `*${ui('Generata con', 'Generated with')} [Semplycode](https://semplycode.vercel.app)*\n\n`;
   md += `---\n\n`;
 
   for (const m of messages) {
     const isUser = m.role === 'user';
-    const roleLabel = isUser ? 'Utente' : 'Semplycode AI';
+    const roleLabel = isUser ? ui('Tu', 'You') : 'Semplycode';
 
     md += `### ${roleLabel}\n\n`;
     md += `${m.content.trim()}\n\n`;

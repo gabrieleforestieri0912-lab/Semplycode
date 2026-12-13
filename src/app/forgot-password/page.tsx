@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full pl-12 pr-4 py-3 bg-white border border-[#e2e8f0] rounded-2xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-sm text-[#0f172a] placeholder:text-[#64748b]"
-                placeholder="nome@esempio.com"
+                placeholder={language === "en" ? "name@example.com" : "nome@esempio.com"}
               />
             </div>
           </div>

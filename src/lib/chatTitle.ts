@@ -1,12 +1,13 @@
 const MAX_TITLE_LENGTH = 56;
 
-export function fallbackChatTitle(firstMessage: string): string {
+/** `empty` è il titolo per un messaggio vuoto, nella lingua dell'utente. */
+export function fallbackChatTitle(firstMessage: string, empty = 'Nuova chat'): string {
   if (!firstMessage || typeof firstMessage !== 'string') {
-    return 'Nuova chat';
+    return empty;
   }
 
   const cleaned = firstMessage.replace(/\s+/g, ' ').trim();
-  if (!cleaned) return 'Nuova chat';
+  if (!cleaned) return empty;
 
   const firstSentence = cleaned.split(/[.!?\n]/)[0]?.trim() || cleaned;
   const base = firstSentence.length >= 8 ? firstSentence : cleaned;
@@ -41,7 +42,7 @@ export async function generateChatTitleWithAI(firstMessage: string): Promise<str
         {
           role: 'system',
           content:
-            "Sei un assistente che crea titoli per conversazioni. Dato il primo messaggio dell'utente, rispondi SOLO con un titolo breve in italiano (massimo 6 parole) che riassuma l'argomento. Niente virgolette, niente spiegazioni.",
+            "Sei un assistente che crea titoli per conversazioni. Dato il primo messaggio dell'utente, rispondi SOLO con un titolo breve (massimo 6 parole) nella stessa lingua del messaggio che riassuma l'argomento. Niente virgolette, niente spiegazioni.",
         },
         {
           role: 'user',

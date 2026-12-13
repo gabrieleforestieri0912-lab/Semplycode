@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { useTheme } from "@/context/ThemeContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 export interface EditorWrapperHandle {
   scrollToLine: (lineNumber: number) => void;
@@ -23,6 +24,7 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
   const [langExtension, setLangExtension] = useState<unknown>(null);
   const [themeObj, setThemeObj] = useState<unknown>(null);
   const { theme } = useTheme();
+  const { language } = useLanguage();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const editorViewRef = React.useRef<any>(null);
 
@@ -165,7 +167,7 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
   }));
 
   if (!CM) {
-    return <div className="h-full w-full flex items-center justify-center text-sm text-gray-500">Caricamento editor...</div>;
+    return <div className="h-full w-full flex items-center justify-center text-sm text-gray-500">{language === "en" ? "Loading editor…" : "Caricamento editor…"}</div>;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -189,7 +191,7 @@ export default forwardRef<EditorWrapperHandle, EditorWrapperProps>(function Edit
       }}
       extensions={langExtension ? [langExtension, ...baseExtensions] : baseExtensions}
       theme={theme === "dark" ? themeObj : "light"}
-      placeholder="// Scrivi il codice qui..."
+      placeholder={language === "en" ? "// Write your code here…" : "// Scrivi il codice qui…"}
       style={{ fontSize: 13, height: "100%" }}
       className="h-full"
     />

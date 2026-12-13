@@ -242,7 +242,7 @@ export default function GuidePage() {
           <div className="container mx-auto max-w-3xl text-center">
             <h1 className="text-2xl font-bold text-[#0f172a]">{language === "en" ? "Guide not found" : "Guida non trovata"}</h1>
             <Link href="/#come-funziona" className="mt-4 inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700">
-              <ArrowLeft size={16} /> Torna a Come Funziona
+              <ArrowLeft size={16} /> {language === "en" ? "Back to How it works" : "Torna a Come funziona"}
             </Link>
           </div>
         </main>

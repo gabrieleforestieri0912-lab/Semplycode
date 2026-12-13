@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import s from "./docs.module.css";
 
-// `codice`, [[Tasto]], **grassetto**
-const TOKEN = /(`[^`]+`|\[\[[^\]]+\]\]|\*\*[^*]+\*\*)/g;
+// `codice`, [[Tasto]], **grassetto**, [testo](link)
+const TOKEN = /(`[^`]+`|\[\[[^\]]+\]\]|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
 
 export function Inline({ text }: { text: string }) {
   const parts: ReactNode[] = [];
@@ -16,6 +17,17 @@ export function Inline({ text }: { text: string }) {
 
     if (token.startsWith("`")) {
       parts.push(<code key={key++} className={s.code}>{token.slice(1, -1)}</code>);
+    } else if (token.startsWith("[") && !token.startsWith("[[")) {
+      const m = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      const [label, href] = m ? [m[1], m[2]] : [token, "#"];
+      const cls = "text-brand-ink underline decoration-brand-rule underline-offset-4 hover:decoration-current";
+      parts.push(
+        href.startsWith("/") ? (
+          <Link key={key++} href={href} className={cls}>{label}</Link>
+        ) : (
+          <a key={key++} href={href} className={cls}>{label}</a>
+        ),
+      );
     } else if (token.startsWith("[[")) {
       parts.push(<kbd key={key++} className={s.kbd}>{token.slice(2, -2)}</kbd>);
     } else {
