@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { getSession } from '@/lib/supabase/server';
+import { getVerifiedEmail } from '@/lib/supabase/server';
 import { findUserByEmail, updateUser } from '@/lib/supabase/db';
 
 let stripe: Stripe | null = null;
@@ -18,20 +18,19 @@ function getStripe(): Stripe {
 
 // I prezzi sono in centesimi e allineati a quelli mostrati nella UI (/pricing).
 // Supporta sia l'intervallo mensile che annuale (con sconto annuale).
+// Enterprise/Team non è acquistabile qui: è su lista d'attesa e il suo
+// budget è illimitato, quindi va attivato a mano dopo un accordo.
 const PLANS: Record<string, { productName: string; amount: number; currency: string; interval: 'month' | 'year' }> = {
   starter: { productName: 'Semplycode Starter', amount: 499, currency: 'eur', interval: 'month' },
   starter_annual: { productName: 'Semplycode Starter (Annuale)', amount: 4788, currency: 'eur', interval: 'year' },
   pro: { productName: 'Semplycode Pro', amount: 799, currency: 'eur', interval: 'month' },
   pro_annual: { productName: 'Semplycode Pro (Annuale)', amount: 7668, currency: 'eur', interval: 'year' },
-  enterprise: { productName: 'Semplycode Enterprise', amount: 999, currency: 'eur', interval: 'month' },
-  enterprise_annual: { productName: 'Semplycode Enterprise (Annuale)', amount: 9588, currency: 'eur', interval: 'year' },
 };
 
 // Alias: i priceId del frontend puntano al piano corrispondente.
 const PRICE_ALIASES: Record<string, string> = {
   'price_1Rx1kF9ddZe187yvStarterPlan123': 'starter',
   'price_1Rx1kF9ddZe187yvProPlan123': 'pro',
-  'price_1Rx1kF9ddZe187yvEnterprisePlan123': 'enterprise',
 };
 
 function resolvePlan(priceId?: string, planId?: string, interval?: string): string {
@@ -100,8 +99,7 @@ function getSiteUrl(req: NextRequest): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabaseSession = await getSession();
-    const email = supabaseSession?.user?.email;
+    const email = await getVerifiedEmail();
     if (!email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -113,6 +111,9 @@ export async function POST(req: NextRequest) {
     }
 
     const planKey = resolvePlan(priceId, planId, interval);
+    if (!PLANS[planKey]) {
+      return NextResponse.json({ error: 'Piano non acquistabile online' }, { status: 400 });
+    }
     const price = await getOrCreatePrice(planKey);
     const basePlan = planKey.replace(/_annual$/, '');
 

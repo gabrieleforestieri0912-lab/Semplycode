@@ -27,13 +27,23 @@ export async function createClient() {
   );
 }
 
-export async function getSession() {
+/**
+ * Utente della sessione cookie, verificato da Supabase Auth.
+ *
+ * Non usare `auth.getSession()` lato server: legge il cookie senza
+ * verificarne la firma, quindi un cookie costruito a mano con l'email di
+ * un altro utente verrebbe accettato. `getUser()` valida il token con il
+ * server di Supabase Auth.
+ */
+export async function getVerifiedUser() {
   const supabase = await createClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  return session;
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return null;
+  return user;
 }
 
-export async function getUserId(): Promise<string | null> {
-  const session = await getSession();
-  return session?.user?.email || null;
+/** Email dell'utente verificato, normalizzata, oppure null. */
+export async function getVerifiedEmail(): Promise<string | null> {
+  const user = await getVerifiedUser();
+  return user?.email ? user.email.toLowerCase().trim() : null;
 }

@@ -16,9 +16,40 @@ import { getPlanLimits, isAnalysisAllowed } from '@/lib/planLimits';
 
 const GUEST_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-async function checkGuestQuota(guestId: string, inputTokens: number) {
-  // Pre-check: stima input disponibile nella finestra giornaliera.
-  return peekTokens(`guest-tokens:${guestId}`, GUEST_WINDOW_MS, GUEST_DAILY_TOKEN_BUDGET);
+/**
+ * Budget giornaliero per IP degli ospiti. Il cookie da solo non basta:
+ * un client che non lo rimanda otterrebbe un budget nuovo a ogni richiesta.
+ * Il tetto per IP è più alto del budget per cookie per non penalizzare
+ * reti condivise (uffici, scuole, NAT mobile).
+ */
+const GUEST_IP_DAILY_TOKEN_BUDGET = GUEST_DAILY_TOKEN_BUDGET * 3;
+
+function guestKeys(guestId: string, ip: string) {
+  return {
+    cookie: `guest-tokens:${guestId}`,
+    ip: `guest-ip-tokens:${ip}`,
+  };
+}
+
+/** IP del client: su Vercel `x-real-ip`, altrimenti il primo di `x-forwarded-for`. */
+function clientIp(req: NextRequest): string {
+  const real = req.headers.get('x-real-ip')?.trim();
+  if (real) return real;
+  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return forwarded || 'unknown';
+}
+
+async function checkGuestQuota(guestId: string, ip: string) {
+  // Pre-check: token rimasti oggi, il minimo tra il budget del cookie e quello dell'IP.
+  const keys = guestKeys(guestId, ip);
+  const [byCookie, byIp] = await Promise.all([
+    peekTokens(keys.cookie, GUEST_WINDOW_MS, GUEST_DAILY_TOKEN_BUDGET),
+    peekTokens(keys.ip, GUEST_WINDOW_MS, GUEST_IP_DAILY_TOKEN_BUDGET),
+  ]);
+  return {
+    allowed: byCookie.allowed && byIp.allowed,
+    remaining: Math.min(byCookie.remaining, byIp.remaining),
+  };
 }
 
 export async function POST(req: NextRequest) {
@@ -26,9 +57,8 @@ export async function POST(req: NextRequest) {
     // Autenticazione: sessione cookie (webapp) oppure Bearer token (estensione)
     const authUser = await getAuthUser(req);
     const email = authUser?.email || null;
-    const body: { messages?: unknown[]; model?: string; stream?: boolean; analysisType?: string; totalChars?: number } = await req.json();
+    const body: { messages?: unknown[]; stream?: boolean; analysisType?: string; totalChars?: number } = await req.json();
     const messages = body.messages;
-    const requestedModel = body.model;
     const wantsStream = body.stream !== false;
     const analysisType = body.analysisType || 'full';
 
@@ -39,8 +69,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const model = requestedModel || process.env.AI_MODEL || 'qwen/qwen3-coder-plus:free';
+    // Il modello lo decide il server: un valore scelto dal client permetterebbe
+    // di usare modelli costosi a spese del progetto.
+    const model = process.env.AI_MODEL || 'qwen/qwen3-coder-plus:free';
     let setGuestCookie: string | null = null;
+    let guestId: string | null = null;
+    const ip = clientIp(req);
     let plan: string | null = null;
 
     // Stima dei token di input (conosciuti prima della risposta)
@@ -84,13 +118,13 @@ export async function POST(req: NextRequest) {
 
     if (!email) {
       const cookieStore = await cookies();
-      let guestId = cookieStore.get(GUEST_COOKIE)?.value;
+      guestId = cookieStore.get(GUEST_COOKIE)?.value || null;
       if (!guestId) {
         guestId = generateGuestId();
         setGuestCookie = guestId;
       }
 
-      const rl = await checkGuestQuota(guestId, inputTokens);
+      const rl = await checkGuestQuota(guestId, ip);
       if (!rl.allowed || inputTokens >= rl.remaining) {
         return new Response(
           JSON.stringify({
@@ -182,10 +216,12 @@ export async function POST(req: NextRequest) {
         return;
       }
 
-      const cookieStore = await cookies();
-      const guestId = cookieStore.get(GUEST_COOKIE)?.value;
       if (guestId) {
-        await addTokens(`guest-tokens:${guestId}`, GUEST_WINDOW_MS, GUEST_DAILY_TOKEN_BUDGET, total).catch(() => {});
+        const keys = guestKeys(guestId, ip);
+        await Promise.all([
+          addTokens(keys.cookie, GUEST_WINDOW_MS, GUEST_DAILY_TOKEN_BUDGET, total).catch(() => {}),
+          addTokens(keys.ip, GUEST_WINDOW_MS, GUEST_IP_DAILY_TOKEN_BUDGET, total).catch(() => {}),
+        ]);
       }
     };
 

@@ -18,11 +18,11 @@ function getAIBaseUrl(): string {
 }
 
 function getAIApiKey(): string {
-  return (
-    process.env.AI_API_KEY ||
-    process.env.XKIRO_API_KEY ||
-    'sk-xt-45159bc825d4cc36555287427086591547f01e278b5984a4'
-  );
+  const key = process.env.AI_API_KEY || process.env.XKIRO_API_KEY;
+  if (!key) {
+    throw new Error('Missing required environment variable: AI_API_KEY');
+  }
+  return key;
 }
 
 function getDefaultAIModel(): string {

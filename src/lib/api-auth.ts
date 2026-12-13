@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { getSession } from '@/lib/supabase/server';
+import { getVerifiedEmail } from '@/lib/supabase/server';
 
 const JWT_SECRET = process.env.JWT_SECRET || '';
 const TOKEN_TTL: jwt.SignOptions['expiresIn'] = '30d';
@@ -64,10 +64,16 @@ export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {
     const token = authorization.slice('Bearer '.length).trim();
     if (!token) return null;
 
-    // 1a. JWT custom firmato da noi
+    // 1a. JWT custom firmato da noi. I token con `purpose` (es. il codice
+    // di collegamento dell'estensione) non valgono come accesso alle API.
     try {
       const payload = jwt.verify(token, getJwtSecret());
-      if (typeof payload === 'object' && payload && typeof (payload as { email?: unknown }).email === 'string') {
+      if (
+        typeof payload === 'object' &&
+        payload &&
+        !('purpose' in payload) &&
+        typeof (payload as { email?: unknown }).email === 'string'
+      ) {
         return { email: (payload as { email: string }).email.toLowerCase().trim() };
       }
     } catch {
@@ -80,11 +86,9 @@ export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {
     return null;
   }
 
-  // 2. Sessione cookie (webapp)
-  const session = await getSession();
-  const email = session?.user?.email;
-  if (email) return { email: email.toLowerCase().trim() };
-  return null;
+  // 2. Sessione cookie (webapp), verificata da Supabase Auth
+  const email = await getVerifiedEmail();
+  return email ? { email } : null;
 }
 
 export function unauthorizedResponse(message = 'Non autenticato'): Response {

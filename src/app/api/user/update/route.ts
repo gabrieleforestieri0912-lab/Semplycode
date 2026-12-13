@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateUser } from '@/lib/supabase/db';
-import { getSession } from '@/lib/supabase/server';
+import { getVerifiedEmail } from '@/lib/supabase/server';
 import { findUserByEmail } from '@/lib/supabase/db';
 
 export async function POST(req: NextRequest) {
   try {
-    const supabaseSession = await getSession();
-    const email = supabaseSession?.user?.email;
+    const email = await getVerifiedEmail();
     if (!email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
