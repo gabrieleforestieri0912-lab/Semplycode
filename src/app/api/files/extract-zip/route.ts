@@ -3,7 +3,59 @@ import { getAuthUser } from '@/lib/api-auth';
 import { findUserByEmail } from '@/lib/supabase/db';
 import { getPlanLimits } from '@/lib/planLimits';
 
+import type JSZip from 'jszip';
+
 const MAX_ZIP_SIZE = 512 * 1024;
+/** Voci dell'archivio esaminate al massimo, file o cartelle che siano. */
+const MAX_ENTRIES = 500;
+
+type StreamableEntry = {
+  internalStream(type: 'uint8array'): JSZip.JSZipStreamHelper<Uint8Array>;
+};
+
+/**
+ * Decomprime una voce a pezzi e si ferma appena supera `maxBytes`.
+ * Non ci si può fidare della dimensione dichiarata nell'header dello ZIP:
+ * un archivio da pochi KB può espandersi a gigabyte (zip bomb).
+ * Ritorna null se la voce è troppo grande.
+ */
+function readEntryCapped(entry: JSZip.JSZipObject, maxBytes: number): Promise<Uint8Array | null> {
+  return new Promise((resolve, reject) => {
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    let settled = false;
+    const stream = (entry as unknown as StreamableEntry).internalStream('uint8array');
+    stream
+      .on('data', (chunk) => {
+        if (settled) return;
+        total += chunk.length;
+        if (total > maxBytes) {
+          settled = true;
+          stream.pause();
+          resolve(null);
+          return;
+        }
+        chunks.push(chunk);
+      })
+      .on('error', (err) => {
+        if (settled) return;
+        settled = true;
+        reject(err);
+      })
+      .on('end', () => {
+        if (settled) return;
+        settled = true;
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) {
+          out.set(c, offset);
+          offset += c.length;
+        }
+        resolve(out);
+      })
+      .resume();
+  });
+}
 
 const ALLOWED_EXT = new Set([
   'js', 'jsx', 'ts', 'tsx', 'py', 'java', 'cpp', 'c', 'go', 'rs', 'php', 'sql', 'css', 'html', 'json',
@@ -30,6 +82,10 @@ export async function POST(req: NextRequest) {
     }
     const MAX_FILES = limits.maxFiles;
     const MAX_FILE_SIZE = limits.maxCharsPerFile;
+    // In UTF-8 un carattere occupa al massimo 4 byte.
+    const MAX_FILE_BYTES = MAX_FILE_SIZE * 4;
+    // Byte decompressi in totale, compresi quelli dei file poi scartati.
+    let budgetBytes = limits.maxTotalChars * 4;
 
     const formData = await req.formData();
     const zipFile = formData.get('file');
@@ -46,9 +102,17 @@ export async function POST(req: NextRequest) {
     const zip = await JSZip.loadAsync(buffer);
 
     const files: Array<{ name: string; path: string; content: string; language: string }> = [];
-    const entries = Object.keys(zip.files).filter(
+    const allNames = Object.keys(zip.files);
+    if (allNames.length > MAX_ENTRIES) {
+      return NextResponse.json(
+        { error: `Lo ZIP contiene troppe voci (max ${MAX_ENTRIES})` },
+        { status: 400 },
+      );
+    }
+    const entries = allNames.filter(
       (name) => !zip.files[name].dir && !name.startsWith('__MACOSX'),
     );
+    const decoder = new TextDecoder('utf-8');
 
     for (const name of entries) {
       if (files.length >= MAX_FILES) break;
@@ -57,7 +121,14 @@ export async function POST(req: NextRequest) {
       const ext = baseName.split('.').pop()?.toLowerCase() || '';
       if (!ALLOWED_EXT.has(ext)) continue;
 
-      const content = await zip.files[name].async('string');
+      if (budgetBytes <= 0) break;
+      const bytes = await readEntryCapped(zip.files[name], Math.min(MAX_FILE_BYTES, budgetBytes));
+      if (!bytes) {
+        budgetBytes -= Math.min(MAX_FILE_BYTES, budgetBytes);
+        continue;
+      }
+      budgetBytes -= bytes.length;
+      const content = decoder.decode(bytes);
       if (content.length > MAX_FILE_SIZE) continue;
 
       files.push({

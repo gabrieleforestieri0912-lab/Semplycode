@@ -4,6 +4,22 @@ Tutte le modifiche rilevanti di Semplycode. Il formato segue [Keep a Changelog](
 
 Le versioni fino alla 0.9.0 sono state ricostruite a posteriori dalla cronologia git, raggruppando i commit per data e tema. La stessa cronologia, in italiano e inglese, è visibile su [/changelog](https://semplycode.vercel.app/changelog); la fonte è `src/lib/docs/changelog.ts`.
 
+## [0.10.1] - 2026-12-13
+
+Link di condivisione, codici email e ZIP più sicuri
+
+### Corretto
+
+- I link di condivisione scadono davvero dopo 7 giorni
+- Se Redis non risponde, le richieste non restano più in attesa per secondi
+
+### Sicurezza
+
+- I link di condivisione accettano solo un’analisi, con limiti di lunghezza e di numero per ora; il proprietario viene dalla sessione
+- Il limite sui codici di accesso via email viene controllato prima dell’invio, anche per indirizzo IP
+- L’account viene creato solo dopo la verifica del codice email
+- Gli ZIP vengono decompressi a pezzi con un tetto di dimensione: un archivio piccolo non può più esaurire la memoria del server
+
 ## [0.10.0] - 2026-12-13
 
 Guida d’uso, changelog e sicurezza

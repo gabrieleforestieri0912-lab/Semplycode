@@ -1,23 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
 import { once as rateOnce } from '@/lib/rateLimiter';
-import { findUserByEmail, createUser } from '@/lib/supabase/db';
 import { createClient } from '@/lib/supabase/server';
+import { clientIp } from '@/lib/clientIp';
 
-let resend: Resend | undefined;
-if (process.env.RESEND_API_KEY) {
-  resend = new Resend(process.env.RESEND_API_KEY);
+// Per email: al massimo 3 codici al minuto e 10 all'ora.
+const PER_EMAIL_MINUTE = { windowMs: 60 * 1000, max: 3 };
+const PER_EMAIL_HOUR = { windowMs: 60 * 60 * 1000, max: 10 };
+// Per IP: limita chi prova a inondare di email indirizzi diversi.
+const PER_IP_HOUR = { windowMs: 60 * 60 * 1000, max: 20 };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function tooMany(reset: number) {
+  return NextResponse.json(
+    { error: 'Attendi prima di richiedere un nuovo codice.', reset },
+    { status: 429 },
+  );
 }
-
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX = 3;
 
 export async function POST(req: NextRequest) {
   try {
-    const { email } = await req.json();
-    if (!email) return NextResponse.json({ error: 'Email obbligatoria' }, { status: 400 });
+    const { email } = await req.json().catch(() => ({ email: undefined }));
+    if (typeof email !== 'string' || !email.trim()) {
+      return NextResponse.json({ error: 'Email obbligatoria' }, { status: 400 });
+    }
 
     const normalized = email.toLowerCase().trim();
+    if (normalized.length > 254 || !EMAIL_RE.test(normalized)) {
+      return NextResponse.json({ error: 'Email non valida' }, { status: 400 });
+    }
+
+    // I limiti vanno controllati PRIMA di inviare l'email, altrimenti non
+    // impediscono niente.
+    const ip = clientIp(req);
+    const byIp = await rateOnce(`login-code:ip:${ip}`, PER_IP_HOUR.windowMs, PER_IP_HOUR.max);
+    if (!byIp.allowed) return tooMany(byIp.reset);
+    const byMinute = await rateOnce(`login-code:${normalized}`, PER_EMAIL_MINUTE.windowMs, PER_EMAIL_MINUTE.max);
+    if (!byMinute.allowed) return tooMany(byMinute.reset);
+    const byHour = await rateOnce(`login-code:h:${normalized}`, PER_EMAIL_HOUR.windowMs, PER_EMAIL_HOUR.max);
+    if (!byHour.allowed) return tooMany(byHour.reset);
+
     const forwardedHost = req.headers.get('x-forwarded-host');
     const forwardedProto = req.headers.get('x-forwarded-proto') || 'https';
     const siteUrl = forwardedHost
@@ -36,36 +58,18 @@ export async function POST(req: NextRequest) {
 
     if (otpError) {
       console.error('Supabase OTP error:', otpError);
-      return NextResponse.json({ error: otpError.message }, { status: 400 });
+      return NextResponse.json({ error: 'Impossibile inviare il codice, riprova tra poco.' }, { status: 400 });
     }
 
-    const rl = await rateOnce(`login-code:${normalized}`, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX);
-
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: 'Attendi prima di richiedere un nuovo codice.', remaining: rl.remaining, reset: rl.reset },
-        { status: 429 }
-      );
-    }
-
-    const user = await findUserByEmail(normalized);
-    if (!user) {
-      await createUser({ email: normalized });
-    }
-
+    // La riga in `users` viene creata da verify-login-code, solo dopo che
+    // il codice è stato verificato: così non si creano utenti per email altrui.
     return NextResponse.json({
       message: "Se l'email esiste, hai ricevuto un codice di accesso.",
-      remaining: rl.remaining,
-      reset: rl.reset,
+      remaining: byMinute.remaining,
+      reset: byMinute.reset,
     });
   } catch (error) {
     console.error('send-login-code error:', error);
-    return NextResponse.json(
-      {
-        error: 'Errore interno del server',
-        details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Errore interno del server' }, { status: 500 });
   }
 }

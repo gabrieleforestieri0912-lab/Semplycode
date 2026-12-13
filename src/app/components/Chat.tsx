@@ -1839,7 +1839,6 @@ export default function Chat() {
             language: detectedLang,
             analysis: last.content,
           },
-          userId: user?.email || "guest",
         }),
       });
       const data = await res.json();

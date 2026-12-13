@@ -32,6 +32,41 @@ export const CHANGE_KIND_LABEL: Record<ChangeKind, Localized> = {
 
 export const RELEASES: Release[] = [
   {
+    version: '0.10.1',
+    date: '2026-12-13',
+    title: { it: 'Link di condivisione, codici email e ZIP più sicuri', en: 'Safer share links, email codes and ZIP files' },
+    changes: {
+      fixed: [
+        {
+          it: 'I link di condivisione scadono davvero dopo 7 giorni',
+          en: 'Share links now actually expire after 7 days',
+        },
+        {
+          it: 'Se Redis non risponde, le richieste non restano più in attesa per secondi',
+          en: 'When Redis is down, requests no longer hang for seconds',
+        },
+      ],
+      security: [
+        {
+          it: 'I link di condivisione accettano solo un’analisi, con limiti di lunghezza e di numero per ora; il proprietario viene dalla sessione',
+          en: 'Share links accept only an analysis, with length and hourly limits; the owner comes from the session',
+        },
+        {
+          it: 'Il limite sui codici di accesso via email viene controllato prima dell’invio, anche per indirizzo IP',
+          en: 'The email sign-in code limit is checked before sending, also per IP address',
+        },
+        {
+          it: 'L’account viene creato solo dopo la verifica del codice email',
+          en: 'The account is created only after the email code is verified',
+        },
+        {
+          it: 'Gli ZIP vengono decompressi a pezzi con un tetto di dimensione: un archivio piccolo non può più esaurire la memoria del server',
+          en: 'ZIP files are decompressed in chunks with a size cap: a small archive can no longer exhaust server memory',
+        },
+      ],
+    },
+  },
+  {
     version: '0.10.0',
     date: '2026-12-13',
     title: { it: 'Guida d’uso, changelog e sicurezza', en: 'User guide, changelog and security' },

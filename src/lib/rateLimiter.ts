@@ -14,8 +14,21 @@ interface LocalRecord {
 
 let redisClient: Redis | null = null;
 if (process.env.REDIS_URL) {
-  redisClient = new Redis(process.env.REDIS_URL);
-  redisClient.on('error', (e: Error) => console.error('Redis error:', e));
+  // Se Redis non risponde, i comandi falliscono subito e si passa al
+  // contatore in memoria, invece di tenere appesa ogni richiesta per secondi.
+  redisClient = new Redis(process.env.REDIS_URL, {
+    maxRetriesPerRequest: 1,
+    enableOfflineQueue: false,
+    connectTimeout: 2000,
+  });
+  let lastLog = 0;
+  redisClient.on('error', (e: Error) => {
+    // Un messaggio al minuto basta: con Redis giù l'evento arriva di continuo.
+    if (Date.now() - lastLog > 60_000) {
+      lastLog = Date.now();
+      console.error('Redis error:', e.message);
+    }
+  });
 }
 
 const localMap = new Map<string, LocalRecord>();

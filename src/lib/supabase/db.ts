@@ -183,6 +183,7 @@ export async function findShareLinkByToken(token: string) {
     .from('shared_links')
     .select('*')
     .eq('token', token)
+    .gt('expires_at', new Date().toISOString())
     .single();
   if (error && error.code !== 'PGRST116') throw error;
   return data as ShareLink | null;
